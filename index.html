@@ -11,30 +11,27 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Журнал">
 
-  <!-- SheetJS (Excel) -->
+  <!-- Excel -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-  <!-- jsPDF (PDF) + autotable -->
+  <!-- PDF -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 
   <style>
-    :root {
+    :root{
       --bg:#0b0f14; --card:#101826; --muted:#8aa0b8; --text:#eaf2ff;
-      --accent:#7c5cff; --accent2:#2dd4bf; --danger:#fb7185;
-      --shadow: 0 10px 30px rgba(0,0,0,.35);
-      --radius: 18px;
-      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --accent:#7c5cff; --teal:#2dd4bf; --danger:#fb7185; --line:rgba(255,255,255,.08);
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --r:18px; --sans:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Courier New",monospace;
     }
     *{box-sizing:border-box}
     body{
-      margin:0; font-family:var(--sans);
+      margin:0; font-family:var(--sans); color:var(--text);
       background:
         radial-gradient(1200px 700px at 20% -10%, rgba(124,92,255,.25), transparent 55%),
         radial-gradient(1000px 600px at 85% 0%, rgba(45,212,191,.18), transparent 55%),
         var(--bg);
-      color:var(--text);
     }
     header{
       position:sticky; top:0; z-index:10;
@@ -42,121 +39,86 @@
       backdrop-filter: blur(10px);
       border-bottom:1px solid rgba(255,255,255,.06);
     }
-    .wrap{max-width:1100px; margin:0 auto; padding:18px 16px;}
-    .top{display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+    .wrap{max-width:1150px; margin:0 auto; padding:14px 16px;}
+    .top{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
     .brand{display:flex; gap:12px; align-items:center;}
     .logo{
-      width:42px; height:42px; border-radius:14px;
+      width:40px; height:40px; border-radius:14px;
       background:linear-gradient(135deg, rgba(124,92,255,.9), rgba(45,212,191,.9));
-      box-shadow: var(--shadow);
+      box-shadow:var(--shadow);
     }
-    h1{margin:0; font-size:18px; letter-spacing:.2px}
-    .sub{margin:2px 0 0; color:var(--muted); font-size:13px}
-
-    .grid{display:grid; grid-template-columns: 1.05fr .95fr; gap:14px; align-items:start; margin-top:16px;}
-    @media (max-width: 920px){ .grid{grid-template-columns:1fr} }
-
-    .card{
-      background:linear-gradient(180deg, rgba(16,24,38,.95), rgba(16,24,38,.75));
-      border:1px solid rgba(255,255,255,.06);
-      border-radius:var(--radius);
-      box-shadow: var(--shadow);
-      overflow:hidden;
+    h1{margin:0; font-size:16px}
+    .sub{margin:2px 0 0; font-size:12px; color:var(--muted)}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px; border-radius:999px;
+      border:1px solid var(--line); background:rgba(255,255,255,.05);
+      font-size:12px;
     }
-    .card h2{
-      margin:0; padding:16px 16px 10px; font-size:16px;
-      display:flex; align-items:center; justify-content:space-between; gap:10px;
-    }
-    .divider{height:1px; background:rgba(255,255,255,.06); margin:0 16px 14px}
-    .body{padding:0 16px 16px}
-    .muted{color:var(--muted); font-size:13px}
-    label{font-size:12px; color:var(--muted); display:block; margin-bottom:6px}
-    input, select{
-      width:100%;
-      padding:11px 12px;
-      border-radius:14px;
-      border:1px solid rgba(255,255,255,.08);
-      background:rgba(9,12,18,.6);
-      color:var(--text);
-      outline:none;
+    .mono{font-family:var(--mono)}
+    select, input, textarea{
       font-family:inherit;
+      padding:10px 12px; border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(9,12,18,.6); color:var(--text);
+      outline:none;
     }
-    input:focus, select:focus{
+    select:focus, input:focus, textarea:focus{
       border-color: rgba(124,92,255,.55);
       box-shadow:0 0 0 4px rgba(124,92,255,.12);
     }
     .btn{
-      border:0; padding:11px 13px; border-radius:14px; cursor:pointer;
+      border:0; cursor:pointer;
+      padding:10px 12px; border-radius:14px;
       background:rgba(255,255,255,.08); color:var(--text);
       transition: transform .04s ease, background .15s ease;
-      font-family:inherit;
     }
     .btn:hover{background:rgba(255,255,255,.12)}
-    .btn:active{transform: translateY(1px)}
+    .btn:active{transform:translateY(1px)}
+    .btn.small{padding:8px 10px; border-radius:12px; font-size:12px}
     .btn.primary{background:linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.55));}
     .btn.teal{background:linear-gradient(135deg, rgba(45,212,191,.95), rgba(45,212,191,.45));}
     .btn.danger{background:linear-gradient(135deg, rgba(251,113,133,.95), rgba(251,113,133,.45));}
-    .btn.small{padding:8px 10px; border-radius:12px; font-size:13px}
-    .btn-row{display:flex; gap:10px; flex-wrap:wrap}
-    .field-row{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
-    @media (max-width: 560px){ .field-row{grid-template-columns:1fr} }
-
-    .pill{
-      display:inline-flex; align-items:center; gap:8px;
-      padding:7px 10px;
-      border:1px solid rgba(255,255,255,.08);
-      border-radius:999px;
-      background:rgba(255,255,255,.05);
-      color:var(--text);
-      font-size:13px;
-    }
-    .chip{
-      display:inline-flex; gap:6px; align-items:center;
-      padding:6px 10px;
-      background:rgba(255,255,255,.06);
-      border:1px solid rgba(255,255,255,.08);
-      border-radius:999px;
-      font-size:12px;
-      color:var(--muted);
-    }
-    .mono{font-family:var(--mono)}
-    .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
-    .hint{
-      background:rgba(124,92,255,.10);
-      border:1px solid rgba(124,92,255,.18);
-      border-radius:16px;
-      padding:12px;
-      color:#dfe8ff;
-      font-size:13px;
-    }
-
-    table{
-      width:100%;
-      border-collapse:separate;
-      border-spacing:0;
-      overflow:hidden;
-      border-radius:16px;
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .tab{padding:9px 12px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-size:12px; cursor:pointer}
+    .tab.active{border-color: rgba(45,212,191,.35); background:rgba(45,212,191,.12)}
+    main{padding:12px 16px 24px}
+    .grid{max-width:1150px; margin:0 auto; display:grid; grid-template-columns:1.05fr .95fr; gap:12px; align-items:start}
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+    .card{
+      background:linear-gradient(180deg, rgba(16,24,38,.95), rgba(16,24,38,.75));
       border:1px solid rgba(255,255,255,.06);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      overflow:hidden;
     }
-    th, td{
-      text-align:left;
-      padding:10px 10px;
-      border-bottom:1px solid rgba(255,255,255,.06);
-      font-size:13px;
-      vertical-align:middle;
-    }
-    th{color:var(--muted); font-weight:600; background:rgba(255,255,255,.03)}
+    .card h2{margin:0; padding:14px 14px 10px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px}
+    .divider{height:1px; background:rgba(255,255,255,.06); margin:0 14px 12px}
+    .body{padding:0 14px 14px}
+    .muted{color:var(--muted); font-size:12px}
+    label{display:block; margin:0 0 6px; font-size:11px; color:var(--muted)}
+    table{width:100%; border-collapse:separate; border-spacing:0; border:1px solid rgba(255,255,255,.06); border-radius:14px; overflow:hidden}
+    th,td{padding:9px 10px; border-bottom:1px solid rgba(255,255,255,.06); font-size:12px; vertical-align:middle}
+    th{background:rgba(255,255,255,.03); color:var(--muted); font-weight:600}
     tr:last-child td{border-bottom:none}
-    .checkbox{display:flex; align-items:center; gap:10px;}
+    .checkbox{display:flex; align-items:center; gap:8px}
     .checkbox input{width:auto}
-    .footer-note{padding:12px 16px; border-top:1px solid rgba(255,255,255,.06); color:var(--muted); font-size:12px}
-    .kpi{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    .kpi{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .hint{margin-top:10px; padding:10px 12px; border-radius:14px; border:1px solid rgba(124,92,255,.18); background:rgba(124,92,255,.10); font-size:12px; color:#dfe8ff}
+    .footer-note{padding:10px 14px; border-top:1px solid rgba(255,255,255,.06); color:var(--muted); font-size:12px}
 
-    .subject-bar{
-      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
-      margin-top:10px;
-    }
-    .subject-bar select{min-width:240px}
+    /* Modal */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:14px; z-index:100}
+    .modal{width:min(920px, 100%); max-height:85vh; overflow:auto; border-radius:18px; background:linear-gradient(180deg, rgba(16,24,38,.98), rgba(16,24,38,.82)); border:1px solid rgba(255,255,255,.08); box-shadow:var(--shadow)}
+    .modal .hd{padding:14px; display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .modal .hd h3{margin:0; font-size:14px}
+    .modal .bd{padding:0 14px 14px}
+    .modal .ft{padding:12px 14px; border-top:1px solid rgba(255,255,255,.06); display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap}
+    .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media(max-width:720px){ .two{grid-template-columns:1fr} }
+    .chip{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid rgba(255,255,255,.08); border-radius:999px; background:rgba(255,255,255,.05); font-size:12px; color:var(--muted)}
+    .danger-text{color:#ffb4c1}
   </style>
 </head>
 
@@ -168,782 +130,2194 @@
         <div class="logo"></div>
         <div>
           <h1>Журнал преподавателя</h1>
-          <div class="sub">Предмет → группа → занятия → посещаемость → баллы → экспорт</div>
+          <div class="sub">Предмет → группы → занятия/контроль/допуск → экспорт</div>
 
-          <div class="subject-bar">
+          <div class="row" style="margin-top:8px">
             <select id="selSubject"></select>
             <button class="btn small primary" id="btnAddSubject">+ Предмет</button>
-            <button class="btn small danger" id="btnDeleteSubject">Удалить предмет</button>
+            <button class="btn small" id="btnRenameSubject">Переименовать</button>
+            <button class="btn small danger" id="btnDeleteSubject">Удалить</button>
+            <button class="btn small" id="btnSubjectSettings">⚙️ Настройки</button>
+          </div>
+
+          <div class="row" style="margin-top:8px">
+            <select id="selSubjectGroup"></select>
+            <button class="btn small teal" id="btnAddGroupToSubject">+ Группа к предмету</button>
+            <button class="btn small danger" id="btnRemoveGroupFromSubject">Убрать из предмета</button>
+            <button class="btn small" id="btnManageGroups">Группы (справочник)</button>
+          </div>
+
+          <div class="tabs">
+            <div class="tab active" data-tab="journal">Занятия</div>
+            <div class="tab" data-tab="assess">Контроль</div>
+            <div class="tab" data-tab="admission">Допуск</div>
+            <div class="tab" data-tab="export">Экспорт</div>
           </div>
         </div>
       </div>
 
-      <div class="right">
-        <span class="pill">Предмет: <span class="mono" id="subjectName">—</span></span>
-        <span class="pill">Группа: <span class="mono" id="groupName">—</span></span>
+      <div class="row">
+        <span class="pill">Предмет: <span class="mono" id="pillSubject">—</span></span>
+        <span class="pill">Группа: <span class="mono" id="pillGroup">—</span></span>
+        <button class="btn small" id="btnBackup">Бэкап JSON</button>
+        <button class="btn small" id="btnRestore">Восстановить</button>
+        <input type="file" id="fileRestore" accept="application/json" style="display:none" />
         <button class="btn small" id="btnResetAll">Сбросить всё</button>
       </div>
     </div>
   </div>
 </header>
 
-<main class="wrap">
+<main>
   <div class="grid">
     <!-- LEFT -->
-    <section class="card">
+    <section class="card" id="leftCard">
       <h2>
-        <span>Студенты и сводка</span>
-        <span class="chip" id="studentsCount">0</span>
+        <span id="leftTitle">Занятия</span>
+        <span class="chip" id="leftChip">—</span>
       </h2>
       <div class="divider"></div>
-
-      <div class="body">
-        <div class="field-row">
-          <div>
-            <label>Название группы (для выбранного предмета)</label>
-            <input id="inpGroup" placeholder="Например: ИБ-21" />
-          </div>
-          <div>
-            <label>ФИО студента</label>
-            <input id="inpStudent" placeholder="Например: Иванова Мария" />
-          </div>
-        </div>
-
-        <div style="margin-top:12px" class="btn-row">
-          <button class="btn primary" id="btnSaveGroup">Сохранить группу</button>
-          <button class="btn teal" id="btnAddStudent">Добавить студента</button>
-        </div>
-
-        <div class="kpi">
-          <span class="pill">Занятий: <span class="mono" id="kpiLessons">0</span></span>
-          <span class="pill">Средняя посещаемость: <span class="mono" id="kpiAvg">0</span>/100</span>
-        </div>
-
-        <div style="margin-top:12px" class="hint">
-          Баллы посещаемости: <span class="mono">100</span> = без пропусков на текущий момент.
-          Формула: <span class="mono">(A / N) × 100</span>, где N — проведённые занятия, A — посещённые.
-        </div>
-
-        <div style="margin-top:14px; overflow:auto">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:44px">#</th>
-                <th>ФИО</th>
-                <th style="width:90px">Балл</th>
-                <th style="width:90px">Пропуски</th>
-                <th style="width:110px">Действия</th>
-              </tr>
-            </thead>
-            <tbody id="studentsTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="footer-note">
-        Клик по ФИО — переименовать. Баллы и пропуски считаются по занятиям выбранного предмета.
-      </div>
+      <div class="body" id="leftBody"></div>
+      <div class="footer-note" id="leftFooter"></div>
     </section>
 
     <!-- RIGHT -->
-    <section class="card">
+    <section class="card" id="rightCard">
       <h2>
-        <span>Занятия и посещаемость</span>
-        <span class="chip" id="lessonsCount">0</span>
+        <span id="rightTitle">Сводка</span>
+        <span class="chip" id="rightChip">—</span>
       </h2>
       <div class="divider"></div>
-
-      <div class="body">
-        <div class="field-row">
-          <div>
-            <label>Дата занятия</label>
-            <input type="date" id="inpLessonDate" />
-          </div>
-          <div>
-            <label>Тема занятия</label>
-            <input id="inpLessonTopic" placeholder="Например: SWOT-анализ" />
-          </div>
-        </div>
-
-        <div style="margin-top:12px">
-          <label>Тип занятия</label>
-          <select id="selLessonType">
-            <option value="Лекция">Лекция</option>
-            <option value="Практика" selected>Практика</option>
-            <option value="Лабораторная">Лабораторная</option>
-            <option value="Другое">Другое</option>
-          </select>
-        </div>
-
-        <div style="margin-top:12px" class="btn-row">
-          <button class="btn primary" id="btnAddLesson">Добавить занятие</button>
-          <button class="btn" id="btnOpenLesson">Открыть выбранное</button>
-        </div>
-
-        <div style="margin-top:14px">
-          <label>Выбери занятие</label>
-          <select id="selLesson"></select>
-        </div>
-
-        <div style="margin-top:14px" class="btn-row">
-          <button class="btn teal" id="btnExportXlsx">Экспорт в Excel (.xlsx)</button>
-          <button class="btn" id="btnExportPdf">PDF по занятию</button>
-        </div>
-
-        <div style="margin-top:10px" class="btn-row">
-          <button class="btn" id="btnBackup">Скачать резервную копию (JSON)</button>
-          <button class="btn" id="btnRestore">Загрузить резервную копию (JSON)</button>
-          <input type="file" id="fileRestore" accept="application/json" style="display:none" />
-        </div>
-
-        <div style="margin-top:14px; overflow:auto">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:44px">#</th>
-                <th>ФИО</th>
-                <th style="width:90px">Был</th>
-                <th style="width:160px">Комментарий</th>
-              </tr>
-            </thead>
-            <tbody id="attendanceTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="footer-note">
-        Всё хранится отдельно по каждому предмету. Перед вводом убедись, что выбран правильный предмет.
-      </div>
+      <div class="body" id="rightBody"></div>
+      <div class="footer-note" id="rightFooter"></div>
     </section>
   </div>
 </main>
 
-<script>
-/** =========================================================
- *  STORE V3 with subjects
- *  store = { version, activeSubjectId, subjects: [Subject] }
- *  Subject = { id, name, groupName, students, lessons }
- * ========================================================= */
-const STORAGE_KEY = "teacher_journal_v3";
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="hd">
+      <h3 id="modalTitle">Модалка</h3>
+      <button class="btn small" id="modalClose">Закрыть</button>
+    </div>
+    <div class="bd" id="modalBody"></div>
+    <div class="ft" id="modalFooter"></div>
+  </div>
+</div>
 
-function uid() {
-  return Math.random().toString(16).slice(2) + Date.now().toString(16);
+<script>
+/** ============================
+ *  DATA MODEL (v5)
+ * ============================ */
+const STORAGE_KEY = "teacher_journal_v5";
+
+const COMPONENT_TYPES = [
+  { type:"RGR", label:"РГР", defaultMode:"SCORE", defaultMax:20 },
+  { type:"REPORT", label:"Реферат", defaultMode:"PASS_FAIL", defaultMax:0 },
+  { type:"KR", label:"КР", defaultMode:"SCORE", defaultMax:30 },
+  { type:"IN_CLASS_TEST", label:"Тест на занятии", defaultMode:"PASS_FAIL", defaultMax:0 },
+  { type:"CREDIT", label:"Зачёт", defaultMode:"PASS_FAIL", defaultMax:0 },
+  { type:"EXAM", label:"Экзамен", defaultMode:"SCORE", defaultMax:40 }
+];
+
+function uid(prefix="id") {
+  return prefix + "_" + Math.random().toString(16).slice(2) + Date.now().toString(16);
 }
 
-function newSubject(name) {
+function deepClone(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+function defaultSubjectSettings(){
+  const comps = COMPONENT_TYPES.map(c => ({
+    type: c.type,
+    enabled: c.type === "KR" || c.type === "IN_CLASS_TEST" || c.type==="CREDIT", // разумный дефолт
+    title: c.label,
+    gradingMode: c.defaultMode, // SCORE | PASS_FAIL
+    maxScore: c.defaultMax,
+    requiredForAdmission: c.type === "KR"
+  }));
+
   return {
-    id: uid(),
-    name: (name || "Новый предмет").trim(),
-    groupName: "",
-    students: [],
-    lessons: []
+    attendance: {
+      enabled: true,
+      scoreMode: "PROPORTIONAL_0_100",
+      minScoreForAdmission: 70
+    },
+    components: comps,
+    admissionRules: {
+      enabled: true,
+      logic: "AND", // AND | OR
+      requirements: {
+        useAttendance: true,
+        attendanceMinScore: 70,
+        requiredComponentTypes: ["KR"],
+        minScoresByType: { "KR": 15 },
+        requireAllInClassTestsPassed: false
+      }
+    }
   };
 }
 
-function normalizeSubject(subj) {
-  subj.name ??= "Без названия";
-  subj.groupName ??= "";
-  subj.students ??= [];
-  subj.lessons ??= [];
-  for (const l of subj.lessons) {
-    l.type ??= "Практика";
-    l.attendance ??= {};
-  }
-  return subj;
+function newRootStore(){
+  const g = { id: uid("grp"), name:"ИБ-21", students:[] };
+  const s = { id: uid("subj"), name:"Предмет 1", settings: defaultSubjectSettings() };
+  const sg = { id: uid("sg"), subjectId: s.id, groupId: g.id, meta:{}, lessons:[], assessments:[] };
+  return {
+    version: 5,
+    activeSubjectId: s.id,
+    activeSubjectGroupId: sg.id,
+    groups: [g],
+    subjects: [s],
+    subjectGroups: [sg]
+  };
 }
 
-function loadStore() {
-  try {
+function loadStore(){
+  try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const first = newSubject("Предмет 1");
-      return { version: 3, activeSubjectId: first.id, subjects: [first] };
-    }
+    if(!raw) return newRootStore();
     const s = JSON.parse(raw);
-    // migrate/normalize
-    if (!s || typeof s !== "object") throw new Error("bad");
-    s.version ??= 3;
 
-    // If older single-subject store was imported, try to wrap it
-    if (!Array.isArray(s.subjects)) {
-      // maybe it's v2 format with groupName/students/lessons
-      if (typeof s.groupName === "string" && Array.isArray(s.students) && Array.isArray(s.lessons)) {
-        const subj = newSubject("Предмет 1");
-        subj.groupName = s.groupName || "";
-        subj.students = s.students || [];
-        subj.lessons = s.lessons || [];
-        s = { version: 3, activeSubjectId: subj.id, subjects: [subj] };
-      } else {
-        const first = newSubject("Предмет 1");
-        s = { version: 3, activeSubjectId: first.id, subjects: [first] };
+    // minimal normalize
+    if(!s || typeof s !== "object") return newRootStore();
+    s.version ??= 5;
+    s.groups ??= [];
+    s.subjects ??= [];
+    s.subjectGroups ??= [];
+
+    // ensure at least one group/subject/subjectGroup
+    if(!s.groups.length){
+      s.groups.push({ id: uid("grp"), name:"ИБ-21", students:[] });
+    }
+    if(!s.subjects.length){
+      s.subjects.push({ id: uid("subj"), name:"Предмет 1", settings: defaultSubjectSettings() });
+    }
+    // normalize settings
+    for(const subj of s.subjects){
+      subj.name ??= "Без названия";
+      subj.settings ??= defaultSubjectSettings();
+      subj.settings.attendance ??= defaultSubjectSettings().attendance;
+      subj.settings.components ??= defaultSubjectSettings().components;
+      subj.settings.admissionRules ??= defaultSubjectSettings().admissionRules;
+      subj.settings.admissionRules.requirements ??= defaultSubjectSettings().admissionRules.requirements;
+      // ensure all component types exist
+      for(const ct of COMPONENT_TYPES){
+        if(!subj.settings.components.some(x => x.type === ct.type)){
+          subj.settings.components.push({
+            type: ct.type, enabled:false, title:ct.label,
+            gradingMode: ct.defaultMode, maxScore: ct.defaultMax, requiredForAdmission:false
+          });
+        }
       }
     }
-
-    s.subjects = s.subjects.map(normalizeSubject);
-    if (!s.subjects.length) {
-      const first = newSubject("Предмет 1");
-      s.subjects = [first];
-      s.activeSubjectId = first.id;
+    if(!s.subjectGroups.length){
+      const sg = { id: uid("sg"), subjectId: s.subjects[0].id, groupId: s.groups[0].id, meta:{}, lessons:[], assessments:[] };
+      s.subjectGroups.push(sg);
     }
-    if (!s.activeSubjectId || !s.subjects.some(x => x.id === s.activeSubjectId)) {
+    if(!s.activeSubjectId || !s.subjects.some(x=>x.id===s.activeSubjectId)){
       s.activeSubjectId = s.subjects[0].id;
+    }
+    if(!s.activeSubjectGroupId || !s.subjectGroups.some(x=>x.id===s.activeSubjectGroupId)){
+      // pick first subjectGroup for active subject if possible
+      const cand = s.subjectGroups.find(x=>x.subjectId===s.activeSubjectId) || s.subjectGroups[0];
+      s.activeSubjectGroupId = cand.id;
+    }
+    // normalize subjectGroups
+    for(const sg of s.subjectGroups){
+      sg.meta ??= {};
+      sg.lessons ??= [];
+      sg.assessments ??= [];
+      for(const l of sg.lessons){
+        l.lessonType ??= "Практика";
+        l.attendance ??= {};
+      }
+      for(const a of sg.assessments){
+        a.results ??= {};
+        a.gradingMode ??= "SCORE";
+        a.maxScore ??= 0;
+        a.title ??= "Активность";
+        a.type ??= "KR";
+        a.date ??= null;
+        a.linkedLessonId ??= null;
+      }
     }
     return s;
   } catch {
-    const first = newSubject("Предмет 1");
-    return { version: 3, activeSubjectId: first.id, subjects: [first] };
+    return newRootStore();
   }
 }
 
-function saveStore(s) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+function saveStore(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
 }
 
-let rootStore = loadStore();
-let activeLessonId = null;
+let store = loadStore();
 
 /** ============================
- *  Active subject getter/setter
+ *  SELECTORS / ACTIVE
  * ============================ */
-function getActiveSubject() {
-  return rootStore.subjects.find(s => s.id === rootStore.activeSubjectId) || rootStore.subjects[0];
+function getSubject(id){ return store.subjects.find(s=>s.id===id) || null; }
+function getGroup(id){ return store.groups.find(g=>g.id===id) || null; }
+function getSubjectGroup(id){ return store.subjectGroups.find(sg=>sg.id===id) || null; }
+
+function activeSubject(){
+  return getSubject(store.activeSubjectId) || store.subjects[0];
+}
+function activeSubjectGroup(){
+  const sg = getSubjectGroup(store.activeSubjectGroupId);
+  if(sg) return sg;
+  // fallback
+  const cand = store.subjectGroups.find(x=>x.subjectId===activeSubject().id) || store.subjectGroups[0];
+  store.activeSubjectGroupId = cand.id;
+  saveStore();
+  return cand;
+}
+function activeGroup(){
+  const sg = activeSubjectGroup();
+  return getGroup(sg.groupId) || store.groups[0];
 }
 
-function setActiveSubject(id) {
-  if (rootStore.subjects.some(s => s.id === id)) {
-    rootStore.activeSubjectId = id;
-    activeLessonId = null; // reset lesson selection per subject
-    saveStore(rootStore);
-    renderAll();
+/** ============================
+ *  UI refs
+ * ============================ */
+const selSubject = document.getElementById("selSubject");
+const selSubjectGroup = document.getElementById("selSubjectGroup");
+const pillSubject = document.getElementById("pillSubject");
+const pillGroup = document.getElementById("pillGroup");
+
+const leftTitle = document.getElementById("leftTitle");
+const rightTitle = document.getElementById("rightTitle");
+const leftChip = document.getElementById("leftChip");
+const rightChip = document.getElementById("rightChip");
+const leftBody = document.getElementById("leftBody");
+const rightBody = document.getElementById("rightBody");
+const leftFooter = document.getElementById("leftFooter");
+const rightFooter = document.getElementById("rightFooter");
+
+const tabs = Array.from(document.querySelectorAll(".tab"));
+
+/** ============================
+ *  MODAL helpers
+ * ============================ */
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalTitle = document.getElementById("modalTitle");
+const modalBody = document.getElementById("modalBody");
+const modalFooter = document.getElementById("modalFooter");
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modalBackdrop.addEventListener("click", (e)=>{ if(e.target===modalBackdrop) closeModal(); });
+
+function openModal(title, bodyHtml, footerButtons){
+  modalTitle.textContent = title;
+  modalBody.innerHTML = bodyHtml;
+  modalFooter.innerHTML = "";
+  for(const btn of footerButtons || []){
+    const b = document.createElement("button");
+    b.className = btn.className || "btn";
+    b.textContent = btn.text;
+    b.addEventListener("click", btn.onClick);
+    modalFooter.appendChild(b);
+  }
+  modalBackdrop.style.display = "flex";
+}
+function closeModal(){
+  modalBackdrop.style.display = "none";
+  modalBody.innerHTML = "";
+  modalFooter.innerHTML = "";
+}
+
+/** ============================
+ *  UTIL
+ * ============================ */
+function safeName(str, fallback){
+  const s = (str||"").replace(/[^\p{L}\p{N}\-_ ]/gu,"").trim();
+  return s || fallback;
+}
+function fmtDate(d){ return d || ""; }
+
+function ensureAttendanceForLesson(lesson, group){
+  lesson.attendance ??= {};
+  for(const st of group.students){
+    if(!lesson.attendance[st.id]) lesson.attendance[st.id] = { present:false, note:"" };
   }
 }
 
-/** ============================
- *  DOM refs
- * ============================ */
-const elSelSubject = document.getElementById("selSubject");
-const elSubjectName = document.getElementById("subjectName");
-const elGroupName = document.getElementById("groupName");
+function ensureResultsForAssessment(assess, group){
+  assess.results ??= {};
+  for(const st of group.students){
+    if(!assess.results[st.id]){
+      assess.results[st.id] = { score: null, passed: null, note:"" };
+    }
+  }
+}
 
-const elInpGroup = document.getElementById("inpGroup");
-const elInpStudent = document.getElementById("inpStudent");
-const elStudentsTbody = document.getElementById("studentsTbody");
-const elStudentsCount = document.getElementById("studentsCount");
-const elLessonsCount = document.getElementById("lessonsCount");
-const elKpiLessons = document.getElementById("kpiLessons");
-const elKpiAvg = document.getElementById("kpiAvg");
-
-const elInpLessonDate = document.getElementById("inpLessonDate");
-const elInpLessonTopic = document.getElementById("inpLessonTopic");
-const elSelLessonType = document.getElementById("selLessonType");
-const elSelLesson = document.getElementById("selLesson");
-const elAttendanceTbody = document.getElementById("attendanceTbody");
-
-const elFileRestore = document.getElementById("fileRestore");
-
-/** ============================
- *  Helpers: stats (per subject)
- * ============================ */
-function studentAttendanceStats(subj, studentId) {
-  const N = subj.lessons.length;
-  if (N === 0) return { N: 0, A: 0, absences: 0, score: 0 };
-
-  let A = 0;
-  for (const l of subj.lessons) {
+function attendanceStats(subjectGroup, group, studentId){
+  const N = subjectGroup.lessons.length;
+  if(N===0) return { N:0, A:0, absences:0, score:0 };
+  let A=0;
+  for(const l of subjectGroup.lessons){
     const a = l.attendance?.[studentId];
-    if (a?.present) A += 1;
+    if(a?.present) A++;
   }
   const absences = N - A;
-  const score = Math.round((A / N) * 100);
+  const score = Math.round((A/N)*100);
   return { N, A, absences, score };
 }
 
-function avgAttendanceScore(subj) {
-  if (!subj.students.length) return 0;
-  const sum = subj.students.reduce((acc, s) => acc + studentAttendanceStats(subj, s.id).score, 0);
-  return Math.round(sum / subj.students.length);
+function avgAttendanceScore(subjectGroup, group){
+  if(!group.students.length) return 0;
+  const sum = group.students.reduce((acc, st)=> acc + attendanceStats(subjectGroup, group, st.id).score, 0);
+  return Math.round(sum / group.students.length);
 }
 
-function safeName(str, fallback) {
-  const s = (str || "").replace(/[^\p{L}\p{N}\-_ ]/gu, "").trim();
-  return s || fallback;
+function compSetting(subj, type){
+  return subj.settings.components.find(c=>c.type===type) || null;
 }
 
 /** ============================
- *  Subject actions
+ *  ADMISSION COMPUTE
  * ============================ */
-elSelSubject.addEventListener("change", () => setActiveSubject(elSelSubject.value));
+function computeTypeAggregate(subjectGroup, group, subj, type){
+  // aggregate per student for the given type across all assessments of this type
+  const cs = compSetting(subj, type);
+  const gradingMode = cs?.gradingMode || "SCORE";
 
-document.getElementById("btnAddSubject").addEventListener("click", () => {
-  const name = prompt("Название предмета:", "Новый предмет");
-  if (!name) return;
-  const subj = newSubject(name);
-  rootStore.subjects.unshift(subj);
-  rootStore.activeSubjectId = subj.id;
-  saveStore(rootStore);
-  renderAll();
-});
+  const items = subjectGroup.assessments.filter(a=>a.type===type);
+  // ensure results exist
+  for(const it of items) ensureResultsForAssessment(it, group);
 
-document.getElementById("btnDeleteSubject").addEventListener("click", () => {
-  const subj = getActiveSubject();
-  const ok = confirm(`Удалить предмет "${subj.name}"? Будут удалены группа, студенты, занятия и отметки.`);
-  if (!ok) return;
-
-  rootStore.subjects = rootStore.subjects.filter(s => s.id !== subj.id);
-  if (!rootStore.subjects.length) {
-    const first = newSubject("Предмет 1");
-    rootStore.subjects = [first];
-    rootStore.activeSubjectId = first.id;
-  } else {
-    rootStore.activeSubjectId = rootStore.subjects[0].id;
-  }
-  activeLessonId = null;
-  saveStore(rootStore);
-  renderAll();
-});
-
-document.getElementById("btnResetAll").addEventListener("click", () => {
-  const ok = confirm("Сбросить ВСЁ? Это удалит все предметы и все данные.");
-  if (!ok) return;
-  localStorage.removeItem(STORAGE_KEY);
-  rootStore = loadStore();
-  activeLessonId = null;
-  renderAll();
-});
-
-/** ============================
- *  Subject-scoped actions
- * ============================ */
-document.getElementById("btnSaveGroup").addEventListener("click", () => {
-  const subj = getActiveSubject();
-  subj.groupName = elInpGroup.value.trim();
-  saveStore(rootStore);
-  renderAll();
-});
-
-document.getElementById("btnAddStudent").addEventListener("click", () => {
-  const subj = getActiveSubject();
-  const name = elInpStudent.value.trim();
-  if (!name) return;
-
-  const newStudent = { id: uid(), name };
-  subj.students.push(newStudent);
-  elInpStudent.value = "";
-
-  for (const l of subj.lessons) {
-    l.attendance ??= {};
-    l.attendance[newStudent.id] = { present: false, note: "" };
-  }
-
-  saveStore(rootStore);
-  renderAll();
-});
-
-document.getElementById("btnAddLesson").addEventListener("click", () => {
-  const subj = getActiveSubject();
-  const date = elInpLessonDate.value;
-  const topic = elInpLessonTopic.value.trim();
-  const type = elSelLessonType.value;
-  if (!date || !topic) return;
-
-  const lesson = { id: uid(), date, topic, type, attendance: {} };
-  for (const s of subj.students) {
-    lesson.attendance[s.id] = { present: false, note: "" };
-  }
-
-  subj.lessons.unshift(lesson);
-  activeLessonId = lesson.id;
-  saveStore(rootStore);
-  renderAll();
-});
-
-document.getElementById("btnOpenLesson").addEventListener("click", () => {
-  activeLessonId = elSelLesson.value || null;
-  renderAttendance();
-});
-
-document.getElementById("btnExportXlsx").addEventListener("click", exportXlsx);
-document.getElementById("btnExportPdf").addEventListener("click", exportPdfForActiveLesson);
-
-document.getElementById("btnBackup").addEventListener("click", backupJson);
-document.getElementById("btnRestore").addEventListener("click", () => elFileRestore.click());
-elFileRestore.addEventListener("change", restoreJson);
-
-/** ============================
- *  Render
- * ============================ */
-function renderAll() {
-  renderSubjects();
-
-  const subj = getActiveSubject();
-  elSubjectName.textContent = subj?.name || "—";
-  elGroupName.textContent = subj?.groupName || "—";
-  elInpGroup.value = subj?.groupName || "";
-
-  elStudentsCount.textContent = String(subj.students.length);
-  elLessonsCount.textContent = String(subj.lessons.length);
-  elKpiLessons.textContent = String(subj.lessons.length);
-  elKpiAvg.textContent = String(avgAttendanceScore(subj));
-
-  renderStudents();
-  renderLessonsSelect();
-
-  if (!activeLessonId && subj.lessons.length) activeLessonId = subj.lessons[0].id;
-  if (activeLessonId && !subj.lessons.some(l => l.id === activeLessonId)) activeLessonId = null;
-
-  renderAttendance();
-}
-
-function renderSubjects() {
-  elSelSubject.innerHTML = "";
-  for (const s of rootStore.subjects) {
-    const opt = document.createElement("option");
-    opt.value = s.id;
-    opt.textContent = s.name;
-    elSelSubject.appendChild(opt);
-  }
-  elSelSubject.value = rootStore.activeSubjectId;
-}
-
-function renderStudents() {
-  const subj = getActiveSubject();
-  elStudentsTbody.innerHTML = "";
-
-  if (!subj.students.length) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 5;
-    td.className = "muted";
-    td.textContent = "Добавь студентов, чтобы начать вести журнал по этому предмету.";
-    tr.appendChild(td);
-    elStudentsTbody.appendChild(tr);
-    return;
-  }
-
-  subj.students.forEach((s, idx) => {
-    const tr = document.createElement("tr");
-    const stats = studentAttendanceStats(subj, s.id);
-
-    const tdIdx = document.createElement("td");
-    tdIdx.textContent = String(idx + 1);
-
-    const tdName = document.createElement("td");
-    tdName.textContent = s.name;
-    tdName.style.cursor = "pointer";
-    tdName.title = "Кликни, чтобы переименовать";
-    tdName.addEventListener("click", () => {
-      const next = prompt("Новое ФИО:", s.name);
-      if (!next) return;
-      s.name = next.trim() || s.name;
-      saveStore(rootStore);
-      renderAll();
-    });
-
-    const tdScore = document.createElement("td");
-    tdScore.innerHTML = `<span class="mono">${stats.score}</span>/100`;
-
-    const tdAbs = document.createElement("td");
-    tdAbs.innerHTML = `<span class="mono">${stats.absences}</span>`;
-
-    const tdAct = document.createElement("td");
-    const btnDel = document.createElement("button");
-    btnDel.className = "btn small danger";
-    btnDel.textContent = "Удалить";
-    btnDel.addEventListener("click", () => {
-      const ok = confirm(`Удалить студента "${s.name}" из предмета "${subj.name}"?`);
-      if (!ok) return;
-
-      subj.students = subj.students.filter(x => x.id !== s.id);
-      for (const l of subj.lessons) {
-        if (l.attendance) delete l.attendance[s.id];
+  const byStudent = {};
+  for(const st of group.students){
+    if(gradingMode==="SCORE"){
+      // MVP: SUM of scores (null treated as 0)
+      let sum = 0;
+      let hasAny = false;
+      for(const it of items){
+        const r = it.results[st.id];
+        const val = Number.isFinite(r?.score) ? r.score : (typeof r?.score==="number" ? r.score : 0);
+        if(r && r.score !== null && r.score !== undefined) hasAny = true;
+        sum += (Number.isFinite(val) ? val : 0);
       }
-      saveStore(rootStore);
-      renderAll();
-    });
-
-    tdAct.appendChild(btnDel);
-    tr.append(tdIdx, tdName, tdScore, tdAbs, tdAct);
-    elStudentsTbody.appendChild(tr);
-  });
+      byStudent[st.id] = { mode:"SCORE", value: sum, hasAny, itemsCount: items.length };
+    } else {
+      // PASS_FAIL: all items must be passed=true if any items exist; if no items -> false when required
+      let allPassed = items.length ? true : false;
+      let hasAny = false;
+      for(const it of items){
+        const r = it.results[st.id];
+        if(r && r.passed !== null && r.passed !== undefined) hasAny = true;
+        if(r?.passed !== true) allPassed = false;
+      }
+      byStudent[st.id] = { mode:"PASS_FAIL", value: allPassed, hasAny, itemsCount: items.length };
+    }
+  }
+  return { gradingMode, itemsCount: items.length, byStudent };
 }
 
-function renderLessonsSelect() {
-  const subj = getActiveSubject();
-  elSelLesson.innerHTML = "";
+function computeAdmissionForGroup(subjectGroup, group, subj){
+  const rules = subj.settings.admissionRules;
+  if(!rules?.enabled) {
+    const res = {};
+    for(const st of group.students) res[st.id] = { status: null, reasons: [] };
+    return res;
+  }
 
-  if (!subj.lessons.length) {
+  const req = rules.requirements || {};
+  const logic = rules.logic || "AND";
+  const requiredTypes = Array.isArray(req.requiredComponentTypes) ? req.requiredComponentTypes : [];
+  const minByType = req.minScoresByType || {};
+  const needTestsAll = !!req.requireAllInClassTestsPassed;
+
+  // Precompute aggregates per type
+  const aggregates = {};
+  for(const t of requiredTypes){
+    aggregates[t] = computeTypeAggregate(subjectGroup, group, subj, t);
+  }
+  if(needTestsAll){
+    aggregates["IN_CLASS_TEST"] = computeTypeAggregate(subjectGroup, group, subj, "IN_CLASS_TEST");
+  }
+
+  const out = {};
+
+  for(const st of group.students){
+    const checks = [];
+    const reasons = [];
+
+    // Attendance requirement
+    if(req.useAttendance){
+      const min = Number.isFinite(req.attendanceMinScore) ? req.attendanceMinScore : subj.settings.attendance.minScoreForAdmission;
+      const s = attendanceStats(subjectGroup, group, st.id).score;
+      const ok = s >= min;
+      checks.push(ok);
+      if(!ok) reasons.push(`Посещаемость ${s}/100 < ${min}`);
+    }
+
+    // Required component types
+    for(const t of requiredTypes){
+      const cs = compSetting(subj, t);
+      const agg = aggregates[t];
+      if(!cs?.enabled){
+        // если тип выключен в настройках, требование автоматически не выполняемо, но UX лучше так не давать настроить.
+        const ok = false;
+        checks.push(ok);
+        reasons.push(`${labelType(t)} выключено в настройках, но требуется для допуска`);
+        continue;
+      }
+
+      if(cs.gradingMode==="SCORE"){
+        const min = Number.isFinite(minByType?.[t]) ? minByType[t] : 0;
+        const val = agg.byStudent[st.id].value || 0;
+        const ok = val >= min;
+        checks.push(ok);
+        if(!ok) reasons.push(`${labelType(t)}: ${val} < ${min}`);
+      } else {
+        // PASS_FAIL
+        const val = !!agg.byStudent[st.id].value; // all passed
+        const ok = val === true;
+        checks.push(ok);
+        if(!ok) {
+          const cnt = agg.byStudent[st.id].itemsCount;
+          reasons.push(`${labelType(t)}: не зачтено${cnt? " (не все сданы)" : " (нет записей)"}`);
+        }
+      }
+    }
+
+    // In-class tests all passed
+    if(needTestsAll){
+      const cs = compSetting(subj, "IN_CLASS_TEST");
+      if(cs?.enabled){
+        const agg = aggregates["IN_CLASS_TEST"];
+        const ok = !!agg.byStudent[st.id].value;
+        checks.push(ok);
+        if(!ok) reasons.push("Есть непройденные тесты на занятии");
+      } else {
+        // если выключено, но требуем — недопуск
+        checks.push(false);
+        reasons.push("Тесты выключены в настройках, но включено требование допуск по тестам");
+      }
+    }
+
+    // Decide by AND/OR
+    let status;
+    if(checks.length===0){
+      status = true; // nothing required => admitted
+    } else if(logic==="OR"){
+      status = checks.some(Boolean);
+    } else {
+      status = checks.every(Boolean);
+    }
+    out[st.id] = { status, reasons };
+  }
+  return out;
+}
+
+function labelType(type){
+  const ct = COMPONENT_TYPES.find(x=>x.type===type);
+  return ct?.label || type;
+}
+
+/** ============================
+ *  RENDER SHELL (selectors + pills)
+ * ============================ */
+function renderSelectors(){
+  // Subjects
+  selSubject.innerHTML = "";
+  for(const subj of store.subjects){
+    const opt = document.createElement("option");
+    opt.value = subj.id;
+    opt.textContent = subj.name;
+    selSubject.appendChild(opt);
+  }
+  selSubject.value = activeSubject().id;
+
+  // SubjectGroups for active subject
+  const subj = activeSubject();
+  const sgs = store.subjectGroups.filter(sg => sg.subjectId === subj.id);
+
+  selSubjectGroup.innerHTML = "";
+  for(const sg of sgs){
+    const g = getGroup(sg.groupId);
+    const opt = document.createElement("option");
+    opt.value = sg.id;
+    opt.textContent = g ? g.name : "(группа удалена)";
+    selSubjectGroup.appendChild(opt);
+  }
+  // choose active subjectGroup that belongs to current subject
+  if(!sgs.some(x=>x.id===store.activeSubjectGroupId)){
+    store.activeSubjectGroupId = (sgs[0]?.id) || store.subjectGroups[0].id;
+    saveStore();
+  }
+  selSubjectGroup.value = activeSubjectGroup().id;
+
+  pillSubject.textContent = activeSubject().name;
+  const g = activeGroup();
+  pillGroup.textContent = g?.name || "—";
+}
+
+/** ============================
+ *  TAB RENDER
+ * ============================ */
+let currentTab = "journal";
+
+tabs.forEach(t => t.addEventListener("click", () => {
+  tabs.forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  currentTab = t.dataset.tab;
+  renderTab();
+}));
+
+function renderTab(){
+  renderSelectors();
+  if(currentTab==="journal") renderJournal();
+  if(currentTab==="assess") renderAssessments();
+  if(currentTab==="admission") renderAdmission();
+  if(currentTab==="export") renderExport();
+}
+
+/** ============================
+ *  TAB: JOURNAL (lessons + attendance)
+ * ============================ */
+function renderJournal(){
+  const subj = activeSubject();
+  const sg = activeSubjectGroup();
+  const group = activeGroup();
+
+  leftTitle.textContent = "Занятия";
+  rightTitle.textContent = "Студенты и баллы";
+  leftChip.textContent = `${sg.lessons.length} занятий`;
+  rightChip.textContent = `${group.students.length} студентов`;
+
+  // LEFT: add lesson + list
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth()+1).padStart(2,"0");
+  const dd = String(today.getDate()).padStart(2,"0");
+  const isoToday = `${yyyy}-${mm}-${dd}`;
+
+  leftBody.innerHTML = `
+    <div class="two">
+      <div>
+        <label>Дата</label>
+        <input type="date" id="inpLessonDate" value="${isoToday}">
+      </div>
+      <div>
+        <label>Тип</label>
+        <select id="selLessonType">
+          <option>Лекция</option>
+          <option selected>Практика</option>
+          <option>Лабораторная</option>
+          <option>Другое</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label>Тема</label>
+      <input id="inpLessonTopic" placeholder="Например: SWOT-анализ">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" id="btnAddLesson">Добавить занятие</button>
+      <button class="btn" id="btnDeleteLesson">Удалить выбранное</button>
+    </div>
+    <div style="margin-top:10px">
+      <label>Выбери занятие</label>
+      <select id="selLesson"></select>
+    </div>
+    <div class="hint">
+      Балл посещаемости: <span class="mono">100</span> = без пропусков на текущий момент.
+    </div>
+  `;
+
+  // populate lesson select
+  const selLesson = leftBody.querySelector("#selLesson");
+  const lessonsSorted = sg.lessons.slice().sort((a,b)=> (a.date<b.date?1:-1)); // newest first
+  if(!lessonsSorted.length){
     const opt = document.createElement("option");
     opt.value = "";
     opt.textContent = "Пока нет занятий";
-    elSelLesson.appendChild(opt);
-    return;
+    selLesson.appendChild(opt);
+  } else {
+    for(const l of lessonsSorted){
+      const opt = document.createElement("option");
+      opt.value = l.id;
+      opt.textContent = `${l.date} — ${l.topic} (${l.lessonType})`;
+      selLesson.appendChild(opt);
+    }
   }
 
-  for (const l of subj.lessons) {
-    const opt = document.createElement("option");
-    opt.value = l.id;
-    opt.textContent = `${l.date} — ${l.topic} (${l.type})`;
-    elSelLesson.appendChild(opt);
+  // choose active lesson id
+  if(!window.__activeLessonId || !sg.lessons.some(l=>l.id===window.__activeLessonId)){
+    window.__activeLessonId = lessonsSorted[0]?.id || null;
   }
+  if(window.__activeLessonId) selLesson.value = window.__activeLessonId;
 
-  elSelLesson.value = activeLessonId || subj.lessons[0].id;
-}
-
-function getActiveLesson() {
-  const subj = getActiveSubject();
-  const id = activeLessonId || elSelLesson.value;
-  return subj.lessons.find(l => l.id === id) || null;
-}
-
-function renderAttendance() {
-  const subj = getActiveSubject();
-  const lesson = getActiveLesson();
-  elAttendanceTbody.innerHTML = "";
-
-  if (!lesson) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 4;
-    td.className = "muted";
-    td.textContent = "Создай занятие и открой его, чтобы отмечать посещаемость.";
-    tr.appendChild(td);
-    elAttendanceTbody.appendChild(tr);
-    return;
-  }
-
-  lesson.attendance ??= {};
-  for (const s of subj.students) {
-    if (!lesson.attendance[s.id]) lesson.attendance[s.id] = { present: false, note: "" };
-  }
-
-  subj.students.forEach((s, idx) => {
-    const a = lesson.attendance[s.id] || { present: false, note: "" };
-    const tr = document.createElement("tr");
-
-    const tdIdx = document.createElement("td");
-    tdIdx.textContent = String(idx + 1);
-
-    const tdName = document.createElement("td");
-    tdName.textContent = s.name;
-
-    const tdPresent = document.createElement("td");
-    const wrap = document.createElement("div");
-    wrap.className = "checkbox";
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = !!a.present;
-    cb.addEventListener("change", () => {
-      lesson.attendance[s.id] = { ...lesson.attendance[s.id], present: cb.checked };
-      saveStore(rootStore);
-      // обновим баллы/сводку
-      renderStudents();
-      elKpiAvg.textContent = String(avgAttendanceScore(subj));
-    });
-    wrap.appendChild(cb);
-    tdPresent.appendChild(wrap);
-
-    const tdNote = document.createElement("td");
-    const note = document.createElement("input");
-    note.placeholder = "например: справка / опоздал";
-    note.value = a.note || "";
-    note.addEventListener("input", () => {
-      lesson.attendance[s.id] = { ...lesson.attendance[s.id], note: note.value };
-      saveStore(rootStore);
-    });
-    tdNote.appendChild(note);
-
-    tr.append(tdIdx, tdName, tdPresent, tdNote);
-    elAttendanceTbody.appendChild(tr);
+  selLesson.addEventListener("change", ()=> {
+    window.__activeLessonId = selLesson.value || null;
+    renderJournal(); // rerender attendance side
   });
 
-  activeLessonId = lesson.id;
-  elSelLesson.value = lesson.id;
-}
+  leftBody.querySelector("#btnAddLesson").addEventListener("click", () => {
+    if(!group) return alert("Нет группы.");
+    const date = leftBody.querySelector("#inpLessonDate").value;
+    const topic = leftBody.querySelector("#inpLessonTopic").value.trim();
+    const lessonType = leftBody.querySelector("#selLessonType").value;
+    if(!date || !topic) return alert("Нужны дата и тема.");
 
-/** ============================
- *  Backup / Restore JSON (all subjects)
- * ============================ */
-function backupJson() {
-  const payload = {
-    version: 3,
-    exportedAt: new Date().toISOString(),
-    data: rootStore
-  };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
+    const lesson = { id: uid("les"), date, topic, lessonType, attendance:{} };
+    ensureAttendanceForLesson(lesson, group);
 
-  const subj = getActiveSubject();
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `backup_${safeName(subj.name, "subject")}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
+    sg.lessons.unshift(lesson);
+    window.__activeLessonId = lesson.id;
+    saveStore();
+    renderTab();
+  });
 
-function restoreJson(e) {
-  const file = e.target.files?.[0];
-  e.target.value = "";
-  if (!file) return;
+  leftBody.querySelector("#btnDeleteLesson").addEventListener("click", () => {
+    const id = window.__activeLessonId;
+    if(!id) return alert("Выбери занятие.");
+    const l = sg.lessons.find(x=>x.id===id);
+    const ok = confirm(`Удалить занятие ${l?.date || ""} — ${l?.topic || ""}?`);
+    if(!ok) return;
+    sg.lessons = sg.lessons.filter(x=>x.id!==id);
 
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(String(reader.result || ""));
-      let next = parsed?.data ?? parsed;
-
-      // normalize to v3 shape
-      if (next && !Array.isArray(next.subjects)) {
-        // accept old v2 single subject store
-        if (typeof next.groupName === "string" && Array.isArray(next.students) && Array.isArray(next.lessons)) {
-          const subj = newSubject("Предмет 1");
-          subj.groupName = next.groupName || "";
-          subj.students = next.students || [];
-          subj.lessons = next.lessons || [];
-          next = { version: 3, activeSubjectId: subj.id, subjects: [subj] };
-        } else {
-          throw new Error("unsupported");
-        }
-      }
-
-      next.version ??= 3;
-      next.subjects = (next.subjects || []).map(normalizeSubject);
-      if (!next.subjects.length) throw new Error("empty");
-      if (!next.activeSubjectId || !next.subjects.some(s => s.id === next.activeSubjectId)) {
-        next.activeSubjectId = next.subjects[0].id;
-      }
-
-      const ok = confirm("Загрузить резервную копию? Текущие данные будут заменены.");
-      if (!ok) return;
-
-      rootStore = next;
-      activeLessonId = null;
-      saveStore(rootStore);
-      renderAll();
-      alert("Готово! Данные восстановлены.");
-    } catch {
-      alert("Не получилось прочитать файл. Проверь, что это корректный JSON-бэкап.");
+    // also detach linked tests
+    for(const a of sg.assessments){
+      if(a.linkedLessonId===id) a.linkedLessonId = null;
     }
-  };
-  reader.readAsText(file);
+
+    window.__activeLessonId = sg.lessons[0]?.id || null;
+    saveStore();
+    renderTab();
+  });
+
+  // RIGHT: students table + attendance for selected lesson
+  const lesson = window.__activeLessonId ? sg.lessons.find(l=>l.id===window.__activeLessonId) : null;
+
+  const avg = avgAttendanceScore(sg, group);
+
+  let studentsRows = "";
+  for(const st of group.students){
+    const s = attendanceStats(sg, group, st.id);
+    studentsRows += `
+      <tr>
+        <td class="mono">${st.name}</td>
+        <td class="mono">${s.score}/100</td>
+        <td class="mono">${s.absences}</td>
+      </tr>
+    `;
+  }
+  if(!group.students.length){
+    studentsRows = `<tr><td colspan="3" class="muted">В этой группе нет студентов. Добавь их в справочнике групп.</td></tr>`;
+  }
+
+  rightBody.innerHTML = `
+    <div class="kpi">
+      <span class="pill">Занятий: <span class="mono">${sg.lessons.length}</span></span>
+      <span class="pill">Средний балл: <span class="mono">${avg}</span>/100</span>
+    </div>
+
+    <div style="margin-top:10px; overflow:auto">
+      <table>
+        <thead>
+          <tr><th>Студент</th><th style="width:90px">Балл</th><th style="width:90px">Пропуски</th></tr>
+        </thead>
+        <tbody>${studentsRows}</tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:12px">
+      <h3 style="margin:0 0 8px; font-size:13px">Посещаемость на выбранном занятии</h3>
+      <div class="muted">${lesson ? `${lesson.date} — ${lesson.topic}` : "Сначала создай и выбери занятие"}</div>
+    </div>
+
+    <div style="margin-top:10px; overflow:auto" id="attWrap"></div>
+  `;
+
+  const attWrap = rightBody.querySelector("#attWrap");
+  if(!lesson){
+    attWrap.innerHTML = `<div class="muted" style="margin-top:8px">Нет занятия для отметок.</div>`;
+  } else {
+    ensureAttendanceForLesson(lesson, group);
+
+    let rows = "";
+    for(const st of group.students){
+      const a = lesson.attendance[st.id] || {present:false, note:""};
+      const checked = a.present ? "checked" : "";
+      rows += `
+        <tr>
+          <td>${st.name}</td>
+          <td style="width:70px">
+            <div class="checkbox">
+              <input type="checkbox" data-st="${st.id}" class="cbPresent" ${checked}>
+            </div>
+          </td>
+          <td><input data-st="${st.id}" class="inpNote" placeholder="справка / опоздал" value="${(a.note||"").replaceAll('"',"&quot;")}"></td>
+        </tr>
+      `;
+    }
+    if(!group.students.length){
+      rows = `<tr><td colspan="3" class="muted">Нет студентов.</td></tr>`;
+    }
+
+    attWrap.innerHTML = `
+      <table>
+        <thead><tr><th>Студент</th><th style="width:80px">Был</th><th>Комментарий</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+
+    attWrap.querySelectorAll(".cbPresent").forEach(cb=>{
+      cb.addEventListener("change", ()=>{
+        const stId = cb.dataset.st;
+        lesson.attendance[stId] = { ...(lesson.attendance[stId]||{present:false,note:""}), present: cb.checked };
+        saveStore();
+        // обновим баллы/сводку без смены таба
+        renderJournal();
+      });
+    });
+
+    attWrap.querySelectorAll(".inpNote").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const stId = inp.dataset.st;
+        lesson.attendance[stId] = { ...(lesson.attendance[stId]||{present:false,note:""}), note: inp.value };
+        saveStore();
+      });
+    });
+  }
+
+  leftFooter.textContent = "Занятия и посещаемость ведутся отдельно для каждой группы внутри предмета.";
+  rightFooter.textContent = "Балл посещаемости пересчитывается автоматически при каждом новом занятии/отметке.";
 }
 
 /** ============================
- *  Export Excel (.xlsx) — for active subject only
+ *  TAB: ASSESSMENTS (control)
  * ============================ */
-function exportXlsx() {
-  const subj = getActiveSubject();
-  if (!subj.students.length || !subj.lessons.length) {
-    alert("Нужно минимум 1 студент и 1 занятие (в выбранном предмете).");
+function renderAssessments(){
+  const subj = activeSubject();
+  const sg = activeSubjectGroup();
+  const group = activeGroup();
+
+  leftTitle.textContent = "Активности/контроль";
+  rightTitle.textContent = "Оценки по выбранной активности";
+  leftChip.textContent = `${sg.assessments.length} записей`;
+  rightChip.textContent = `${group.students.length} студентов`;
+
+  // LEFT: list + add
+  const enabledTypes = subj.settings.components.filter(c=>c.enabled).map(c=>c.type);
+
+  leftBody.innerHTML = `
+    <div class="row">
+      <button class="btn primary" id="btnAddAssessment">+ Активность</button>
+      <button class="btn danger" id="btnDeleteAssessment">Удалить выбранную</button>
+    </div>
+    <div style="margin-top:10px">
+      <label>Выбери активность</label>
+      <select id="selAssessment"></select>
+    </div>
+    <div class="hint">
+      Типы активности берутся из <span class="mono">Настроек предмета</span>.
+      Для <span class="mono">SCORE</span> — ввод баллов, для <span class="mono">PASS/FAIL</span> — зачтено/нет.
+    </div>
+  `;
+
+  const selAssessment = leftBody.querySelector("#selAssessment");
+  const list = sg.assessments.slice().sort((a,b)=> (String(a.date||"") < String(b.date||"") ? 1 : -1));
+  if(!list.length){
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "Пока нет активностей";
+    selAssessment.appendChild(opt);
+  } else {
+    for(const a of list){
+      const opt = document.createElement("option");
+      opt.value = a.id;
+      opt.textContent = `${labelType(a.type)} — ${a.title}${a.date? " ("+a.date+")":""}`;
+      selAssessment.appendChild(opt);
+    }
+  }
+
+  if(!window.__activeAssessmentId || !sg.assessments.some(a=>a.id===window.__activeAssessmentId)){
+    window.__activeAssessmentId = list[0]?.id || null;
+  }
+  if(window.__activeAssessmentId) selAssessment.value = window.__activeAssessmentId;
+
+  selAssessment.addEventListener("change", ()=>{
+    window.__activeAssessmentId = selAssessment.value || null;
+    renderAssessments();
+  });
+
+  leftBody.querySelector("#btnAddAssessment").addEventListener("click", ()=>{
+    if(!enabledTypes.length){
+      alert("В настройках предмета не включены типы активности. Открой ⚙️ Настройки и включи хотя бы один тип.");
+      return;
+    }
+    openAddAssessmentModal(subj, sg, group);
+  });
+
+  leftBody.querySelector("#btnDeleteAssessment").addEventListener("click", ()=>{
+    const id = window.__activeAssessmentId;
+    if(!id) return alert("Выбери активность.");
+    const a = sg.assessments.find(x=>x.id===id);
+    const ok = confirm(`Удалить активность "${a?.title}" (${labelType(a?.type)})?`);
+    if(!ok) return;
+    sg.assessments = sg.assessments.filter(x=>x.id!==id);
+    window.__activeAssessmentId = sg.assessments[0]?.id || null;
+    saveStore();
+    renderTab();
+  });
+
+  // RIGHT: grade table for selected assessment
+  const a = window.__activeAssessmentId ? sg.assessments.find(x=>x.id===window.__activeAssessmentId) : null;
+
+  rightBody.innerHTML = `
+    <div class="muted">${a ? `${labelType(a.type)} — ${a.title}` : "Выбери или создай активность"}</div>
+    <div style="margin-top:10px" id="assessWrap"></div>
+  `;
+
+  const wrap = rightBody.querySelector("#assessWrap");
+  if(!a){
+    wrap.innerHTML = `<div class="muted" style="margin-top:8px">Нет выбранной активности.</div>`;
+  } else {
+    ensureResultsForAssessment(a, group);
+
+    const cs = compSetting(subj, a.type) || {};
+    const mode = a.gradingMode || cs.gradingMode || "SCORE";
+
+    let rows = "";
+    for(const st of group.students){
+      const r = a.results[st.id] || { score:null, passed:null, note:"" };
+
+      if(mode==="SCORE"){
+        rows += `
+          <tr>
+            <td>${st.name}</td>
+            <td style="width:110px"><input type="number" step="1" min="0" data-st="${st.id}" class="inpScore" value="${r.score ?? ""}" placeholder="0..${a.maxScore}"></td>
+            <td><input data-st="${st.id}" class="inpNote" value="${(r.note||"").replaceAll('"',"&quot;")}" placeholder="комментарий"></td>
+          </tr>
+        `;
+      } else {
+        const checked = r.passed === true ? "checked" : "";
+        rows += `
+          <tr>
+            <td>${st.name}</td>
+            <td style="width:110px">
+              <div class="checkbox">
+                <input type="checkbox" data-st="${st.id}" class="cbPassed" ${checked}>
+                <span class="muted">зачтено</span>
+              </div>
+            </td>
+            <td><input data-st="${st.id}" class="inpNote" value="${(r.note||"").replaceAll('"',"&quot;")}" placeholder="комментарий"></td>
+          </tr>
+        `;
+      }
+    }
+    if(!group.students.length){
+      rows = `<tr><td colspan="3" class="muted">Нет студентов в группе.</td></tr>`;
+    }
+
+    const head2 = mode==="SCORE" ? "Балл" : "Зачёт";
+    wrap.innerHTML = `
+      <div class="kpi">
+        <span class="pill">Режим: <span class="mono">${mode}</span></span>
+        ${mode==="SCORE" ? `<span class="pill">Max: <span class="mono">${a.maxScore}</span></span>` : ``}
+        ${a.linkedLessonId ? `<span class="pill">Привязано к занятию</span>` : ``}
+        <button class="btn small" id="btnEditAssessment">Редактировать</button>
+      </div>
+      <div style="margin-top:10px; overflow:auto">
+        <table>
+          <thead><tr><th>Студент</th><th style="width:130px">${head2}</th><th>Комментарий</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+
+    wrap.querySelector("#btnEditAssessment").addEventListener("click", ()=> openEditAssessmentModal(subj, sg, group, a));
+
+    wrap.querySelectorAll(".inpScore").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const stId = inp.dataset.st;
+        let v = inp.value === "" ? null : Number(inp.value);
+        if(v !== null && Number.isFinite(a.maxScore) && a.maxScore>0){
+          v = Math.max(0, Math.min(a.maxScore, v));
+        }
+        a.results[stId] = { ...(a.results[stId]||{score:null,passed:null,note:""}), score: v, passed: null };
+        saveStore();
+      });
+    });
+    wrap.querySelectorAll(".cbPassed").forEach(cb=>{
+      cb.addEventListener("change", ()=>{
+        const stId = cb.dataset.st;
+        a.results[stId] = { ...(a.results[stId]||{score:null,passed:null,note:""}), passed: cb.checked, score: null };
+        saveStore();
+      });
+    });
+    wrap.querySelectorAll(".inpNote").forEach(inp=>{
+      inp.addEventListener("input", ()=>{
+        const stId = inp.dataset.st;
+        a.results[stId] = { ...(a.results[stId]||{score:null,passed:null,note:""}), note: inp.value };
+        saveStore();
+      });
+    });
+  }
+
+  leftFooter.textContent = "Активности ведутся отдельно по каждой группе внутри предмета.";
+  rightFooter.textContent = "Допуск будет считаться по правилам из ⚙️ Настроек предмета.";
+}
+
+function openAddAssessmentModal(subj, sg, group){
+  const enabled = subj.settings.components.filter(c=>c.enabled);
+
+  const typeOptions = enabled.map(c => `<option value="${c.type}">${labelType(c.type)}</option>`).join("");
+  openModal(
+    "Добавить активность",
+    `
+      <div class="two">
+        <div>
+          <label>Тип</label>
+          <select id="mType">${typeOptions}</select>
+        </div>
+        <div>
+          <label>Дата (опционально)</label>
+          <input type="date" id="mDate">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Название</label>
+        <input id="mTitle" placeholder="Например: КР №1">
+      </div>
+      <div class="two" style="margin-top:10px">
+        <div>
+          <label>Режим</label>
+          <select id="mMode">
+            <option value="SCORE">SCORE (баллы)</option>
+            <option value="PASS_FAIL">PASS_FAIL (зачёт)</option>
+          </select>
+        </div>
+        <div>
+          <label>Max баллов (для SCORE)</label>
+          <input type="number" id="mMax" min="0" step="1">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Привязать к занятию (для тестов на занятии)</label>
+        <select id="mLinkLesson"></select>
+        <div class="muted" style="margin-top:6px">Можно оставить пустым.</div>
+      </div>
+    `,
+    [
+      { text:"Отмена", className:"btn", onClick: closeModal },
+      { text:"Добавить", className:"btn primary", onClick: () => {
+          const type = document.getElementById("mType").value;
+          const cs = compSetting(subj, type) || {};
+          const date = document.getElementById("mDate").value || null;
+
+          const defTitle = cs.title || labelType(type);
+          const title = (document.getElementById("mTitle").value.trim() || defTitle);
+
+          let mode = document.getElementById("mMode").value;
+          // sync with default settings when user didn't change much:
+          mode = mode || cs.gradingMode || "SCORE";
+
+          let max = Number(document.getElementById("mMax").value);
+          if(!Number.isFinite(max)) max = (cs.maxScore ?? 0);
+
+          const linkedLessonId = document.getElementById("mLinkLesson").value || null;
+
+          if(mode==="SCORE" && (!Number.isFinite(max) || max<=0)){
+            return alert("Для SCORE укажи max баллов > 0.");
+          }
+
+          const a = {
+            id: uid("as"),
+            type,
+            title,
+            date,
+            gradingMode: mode,
+            maxScore: mode==="SCORE" ? max : 0,
+            linkedLessonId: linkedLessonId,
+            results: {}
+          };
+          ensureResultsForAssessment(a, group);
+          sg.assessments.unshift(a);
+          window.__activeAssessmentId = a.id;
+          saveStore();
+          closeModal();
+          renderTab();
+      }}
+    ]
+  );
+
+  // init defaults based on type
+  const mType = document.getElementById("mType");
+  const mMode = document.getElementById("mMode");
+  const mMax = document.getElementById("mMax");
+  const mTitle = document.getElementById("mTitle");
+  const mLink = document.getElementById("mLinkLesson");
+
+  // fill lessons list
+  mLink.innerHTML = `<option value="">— не привязывать —</option>`;
+  const lessonsSorted = sg.lessons.slice().sort((a,b)=> (a.date<b.date?1:-1));
+  for(const l of lessonsSorted){
+    const opt = document.createElement("option");
+    opt.value = l.id;
+    opt.textContent = `${l.date} — ${l.topic}`;
+    mLink.appendChild(opt);
+  }
+
+  function applyDefaultsForType(){
+    const type = mType.value;
+    const cs = compSetting(subj, type);
+    mTitle.value = "";
+    mMode.value = cs?.gradingMode || "SCORE";
+    mMax.value = (cs?.gradingMode==="SCORE") ? String(cs?.maxScore ?? 0) : "0";
+    // suggest link only for in-class test
+    if(type==="IN_CLASS_TEST") mLink.disabled = false;
+    else { mLink.value=""; mLink.disabled = true; }
+  }
+
+  mType.addEventListener("change", applyDefaultsForType);
+  mMode.addEventListener("change", ()=>{
+    if(mMode.value==="PASS_FAIL"){ mMax.value="0"; }
+  });
+
+  applyDefaultsForType();
+}
+
+function openEditAssessmentModal(subj, sg, group, a){
+  openModal(
+    "Редактировать активность",
+    `
+      <div class="two">
+        <div>
+          <label>Тип</label>
+          <div class="pill"><span class="mono">${labelType(a.type)}</span></div>
+        </div>
+        <div>
+          <label>Дата (опционально)</label>
+          <input type="date" id="eDate" value="${a.date || ""}">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Название</label>
+        <input id="eTitle" value="${(a.title||"").replaceAll('"',"&quot;")}">
+      </div>
+      <div class="two" style="margin-top:10px">
+        <div>
+          <label>Режим</label>
+          <select id="eMode">
+            <option value="SCORE">SCORE (баллы)</option>
+            <option value="PASS_FAIL">PASS_FAIL (зачёт)</option>
+          </select>
+        </div>
+        <div>
+          <label>Max баллов (для SCORE)</label>
+          <input type="number" id="eMax" min="0" step="1" value="${a.maxScore ?? 0}">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Привязать к занятию</label>
+        <select id="eLinkLesson"></select>
+        <div class="muted" style="margin-top:6px">Обычно нужно только для “Тест на занятии”.</div>
+      </div>
+      <div class="hint">
+        Если поменять режим с SCORE на PASS_FAIL, баллы будут сброшены на зачёт/незачёт (и наоборот).
+      </div>
+    `,
+    [
+      { text:"Отмена", className:"btn", onClick: closeModal },
+      { text:"Сохранить", className:"btn primary", onClick: ()=>{
+        const eDate = document.getElementById("eDate").value || null;
+        const eTitle = document.getElementById("eTitle").value.trim() || a.title;
+        const eMode = document.getElementById("eMode").value;
+        let eMax = Number(document.getElementById("eMax").value);
+        if(!Number.isFinite(eMax)) eMax = a.maxScore ?? 0;
+        const eLink = document.getElementById("eLinkLesson").value || null;
+
+        if(eMode==="SCORE" && eMax<=0) return alert("Для SCORE укажи max баллов > 0.");
+
+        a.date = eDate;
+        a.title = eTitle;
+        a.gradingMode = eMode;
+        a.maxScore = eMode==="SCORE" ? eMax : 0;
+        a.linkedLessonId = eLink;
+
+        // normalize results for mode change
+        ensureResultsForAssessment(a, group);
+        for(const st of group.students){
+          const r = a.results[st.id] || {score:null,passed:null,note:""};
+          if(eMode==="SCORE"){
+            a.results[st.id] = { score: (typeof r.score==="number" ? Math.min(eMax, Math.max(0,r.score)) : null), passed:null, note:r.note||"" };
+          } else {
+            a.results[st.id] = { score:null, passed: (r.passed===true), note:r.note||"" };
+          }
+        }
+
+        saveStore();
+        closeModal();
+        renderTab();
+      }}
+    ]
+  );
+
+  document.getElementById("eMode").value = a.gradingMode || "SCORE";
+
+  // lessons list
+  const eLink = document.getElementById("eLinkLesson");
+  eLink.innerHTML = `<option value="">— не привязывать —</option>`;
+  const lessonsSorted = sg.lessons.slice().sort((a,b)=> (a.date<b.date?1:-1));
+  for(const l of lessonsSorted){
+    const opt = document.createElement("option");
+    opt.value = l.id;
+    opt.textContent = `${l.date} — ${l.topic}`;
+    eLink.appendChild(opt);
+  }
+  eLink.value = a.linkedLessonId || "";
+
+  // If not in-class test, allow but optional
+}
+
+/** ============================
+ *  TAB: ADMISSION
+ * ============================ */
+function renderAdmission(){
+  const subj = activeSubject();
+  const sg = activeSubjectGroup();
+  const group = activeGroup();
+
+  leftTitle.textContent = "Допуск";
+  rightTitle.textContent = "Причины/детали";
+  leftChip.textContent = group.students.length ? `${group.students.length} студентов` : "—";
+  rightChip.textContent = "—";
+
+  const rules = subj.settings.admissionRules;
+  const enabled = !!rules?.enabled;
+
+  // compute
+  const admission = computeAdmissionForGroup(sg, group, subj);
+
+  // LEFT: table statuses
+  let rows = "";
+  for(const st of group.students){
+    const stAtt = attendanceStats(sg, group, st.id).score;
+    const a = admission[st.id];
+    const status = enabled ? (a.status ? "✅ допущен" : "❌ не допущен") : "—";
+    rows += `
+      <tr data-st="${st.id}" class="admRow" style="cursor:pointer">
+        <td>${st.name}</td>
+        <td class="mono">${stAtt}/100</td>
+        <td>${status}</td>
+      </tr>
+    `;
+  }
+  if(!group.students.length){
+    rows = `<tr><td colspan="3" class="muted">Нет студентов.</td></tr>`;
+  }
+
+  leftBody.innerHTML = `
+    <div class="kpi">
+      <span class="pill">Правила допуска: <span class="mono">${enabled ? "ON" : "OFF"}</span></span>
+      <button class="btn small" id="btnOpenSettings">⚙️ Настройки предмета</button>
+    </div>
+    <div style="margin-top:10px; overflow:auto">
+      <table>
+        <thead><tr><th>Студент</th><th style="width:90px">Посещ.</th><th style="width:150px">Статус</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="hint">
+      Статус считается по настройкам предмета и данным текущей группы (занятия+контроль).
+    </div>
+  `;
+
+  leftBody.querySelector("#btnOpenSettings").addEventListener("click", ()=> openSubjectSettingsModal(subj));
+
+  // RIGHT: details for selected student
+  if(!window.__activeAdmissionStudentId || !group.students.some(s=>s.id===window.__activeAdmissionStudentId)){
+    window.__activeAdmissionStudentId = group.students[0]?.id || null;
+  }
+
+  rightBody.innerHTML = `
+    <div class="muted">${window.__activeAdmissionStudentId ? "Кликни по студенту слева — покажу причины" : "Нет студентов"}</div>
+    <div style="margin-top:10px" id="admDetails"></div>
+  `;
+
+  const details = rightBody.querySelector("#admDetails");
+
+  function renderDetails(){
+    const stId = window.__activeAdmissionStudentId;
+    const st = group.students.find(s=>s.id===stId);
+    if(!st){
+      details.innerHTML = `<div class="muted">Нет выбранного студента.</div>`;
+      return;
+    }
+    const a = admission[stId] || {status:null,reasons:[]};
+    const att = attendanceStats(sg, group, stId);
+    const statusText = enabled ? (a.status ? "✅ допущен" : "❌ не допущен") : "—";
+
+    // show required types summary
+    const req = subj.settings.admissionRules?.requirements || {};
+    const requiredTypes = Array.isArray(req.requiredComponentTypes) ? req.requiredComponentTypes : [];
+    const minByType = req.minScoresByType || {};
+    const parts = [];
+
+    if(req.useAttendance){
+      parts.push(`<li>Посещаемость: <span class="mono">${att.score}/100</span> (мин: <span class="mono">${req.attendanceMinScore}</span>)</li>`);
+    }
+
+    for(const t of requiredTypes){
+      const cs = compSetting(subj, t);
+      const agg = computeTypeAggregate(sg, group, subj, t);
+      if(cs?.gradingMode==="SCORE"){
+        parts.push(`<li>${labelType(t)}: сумма <span class="mono">${agg.byStudent[stId].value}</span> (мин: <span class="mono">${minByType[t] ?? 0}</span>)</li>`);
+      } else {
+        parts.push(`<li>${labelType(t)}: все зачтены = <span class="mono">${agg.byStudent[stId].value ? "да" : "нет"}</span></li>`);
+      }
+    }
+
+    if(req.requireAllInClassTestsPassed){
+      const agg = computeTypeAggregate(sg, group, subj, "IN_CLASS_TEST");
+      parts.push(`<li>Тесты на занятии: все пройдены = <span class="mono">${agg.byStudent[stId].value ? "да" : "нет"}</span></li>`);
+    }
+
+    const reasonsHtml = (a.reasons && a.reasons.length)
+      ? `<ul>${a.reasons.map(r=>`<li class="danger-text">${r}</li>`).join("")}</ul>`
+      : `<div class="muted">Причин нет.</div>`;
+
+    details.innerHTML = `
+      <div class="kpi">
+        <span class="pill">Студент: <span class="mono">${st.name}</span></span>
+        <span class="pill">Статус: <span class="mono">${statusText}</span></span>
+      </div>
+      <div style="margin-top:10px">
+        <h3 style="margin:0 0 8px; font-size:13px">Проверки</h3>
+        <ul class="muted" style="margin:0 0 10px 18px">${parts.join("") || "<li>Нет требований</li>"}</ul>
+        <h3 style="margin:0 0 8px; font-size:13px">Причины недопуска</h3>
+        ${enabled ? reasonsHtml : `<div class="muted">Правила допуска выключены в настройках.</div>`}
+      </div>
+    `;
+  }
+
+  leftBody.querySelectorAll(".admRow").forEach(tr=>{
+    tr.addEventListener("click", ()=>{
+      window.__activeAdmissionStudentId = tr.dataset.st;
+      renderDetails();
+    });
+  });
+
+  renderDetails();
+
+  leftFooter.textContent = "Допуск считается отдельно для каждой группы внутри предмета.";
+  rightFooter.textContent = "Если нужно — поменяй правила в ⚙️ Настройках предмета.";
+}
+
+/** ============================
+ *  TAB: EXPORT
+ * ============================ */
+function renderExport(){
+  const subj = activeSubject();
+  const sg = activeSubjectGroup();
+  const group = activeGroup();
+
+  leftTitle.textContent = "Экспорт";
+  rightTitle.textContent = "Бэкап / восстановление";
+  leftChip.textContent = "Excel / PDF";
+  rightChip.textContent = "JSON";
+
+  leftBody.innerHTML = `
+    <div class="hint">
+      Экспортируется только выбранная связка <span class="mono">Предмет × Группа</span>.
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn teal" id="btnExportXlsx">Excel (.xlsx)</button>
+      <button class="btn" id="btnExportAdmissionPdf">PDF допуск</button>
+      <button class="btn" id="btnExportLessonPdf">PDF занятие</button>
+    </div>
+    <div style="margin-top:10px">
+      <label>Выбери занятие для PDF</label>
+      <select id="selPdfLesson"></select>
+    </div>
+    <div class="muted" style="margin-top:10px">
+      В Excel будут: сводка (посещаемость+допуск), посещаемость (матрица), активности (таблица).
+    </div>
+  `;
+
+  const selPdfLesson = leftBody.querySelector("#selPdfLesson");
+  const lessonsSorted = sg.lessons.slice().sort((a,b)=> (a.date<b.date?1:-1));
+  selPdfLesson.innerHTML = "";
+  if(!lessonsSorted.length){
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "Нет занятий";
+    selPdfLesson.appendChild(opt);
+  } else {
+    for(const l of lessonsSorted){
+      const opt = document.createElement("option");
+      opt.value = l.id;
+      opt.textContent = `${l.date} — ${l.topic}`;
+      selPdfLesson.appendChild(opt);
+    }
+  }
+
+  leftBody.querySelector("#btnExportXlsx").addEventListener("click", ()=> exportXlsx(subj, sg, group));
+  leftBody.querySelector("#btnExportAdmissionPdf").addEventListener("click", ()=> exportAdmissionPdf(subj, sg, group));
+  leftBody.querySelector("#btnExportLessonPdf").addEventListener("click", ()=> {
+    const id = selPdfLesson.value;
+    if(!id) return alert("Нет занятия для PDF.");
+    const lesson = sg.lessons.find(l=>l.id===id);
+    exportLessonPdf(subj, sg, group, lesson);
+  });
+
+  rightBody.innerHTML = `
+    <div class="row">
+      <button class="btn" id="btnBackup2">Скачать бэкап (JSON)</button>
+      <button class="btn" id="btnRestore2">Загрузить бэкап</button>
+    </div>
+    <div class="hint" style="margin-top:10px">
+      На iPhone это лучший способ “сохранить навсегда” и переносить между устройствами.
+    </div>
+  `;
+
+  rightBody.querySelector("#btnBackup2").addEventListener("click", backupJson);
+  rightBody.querySelector("#btnRestore2").addEventListener("click", ()=> document.getElementById("fileRestore").click());
+
+  leftFooter.textContent = "Экспорт — по выбранной группе в предмете.";
+  rightFooter.textContent = "Бэкап включает все предметы, все группы и все журналы.";
+}
+
+/** ============================
+ *  EXPORT IMPLEMENTATIONS
+ * ============================ */
+function exportXlsx(subj, sg, group){
+  if(!group.students.length){
+    alert("В группе нет студентов.");
     return;
   }
 
-  const N = subj.lessons.length;
+  // Ensure attendance maps
+  for(const l of sg.lessons) ensureAttendanceForLesson(l, group);
+  for(const a of sg.assessments) ensureResultsForAssessment(a, group);
+
+  const adm = computeAdmissionForGroup(sg, group, subj);
+  const N = sg.lessons.length;
 
   // Sheet 1: Summary
-  const summaryData = [
+  const summary = [
     ["Предмет", subj.name],
-    ["Группа", subj.groupName || ""],
-    ["Всего занятий (на сейчас)", N],
+    ["Группа", group.name],
+    ["Занятий (на сейчас)", N],
     [],
-    ["#", "Студент", "Посещено", "Пропуски", "Балл/100"],
-    ...subj.students.map((s, i) => {
-      const st = studentAttendanceStats(subj, s.id);
-      return [i + 1, s.name, st.A, st.absences, st.score];
-    })
+    ["Студент", "Посещено", "Пропуски", "Посещаемость/100", "Статус допуска", "Причины (если не допущен)"]
   ];
 
-  // Sheet 2: Attendance matrix
-  const lessonCols = subj.lessons.slice().reverse().map(l => `${l.date}\n${l.topic}`);
-  const header = ["Студент", ...lessonCols];
+  for(const st of group.students){
+    const stAtt = attendanceStats(sg, group, st.id);
+    const a = subj.settings.admissionRules?.enabled ? adm[st.id] : {status:null,reasons:[]};
+    const status = subj.settings.admissionRules?.enabled ? (a.status ? "Допущен" : "Не допущен") : "—";
+    const reasons = (a.reasons||[]).join("; ");
+    summary.push([st.name, stAtt.A, stAtt.absences, stAtt.score, status, reasons]);
+  }
 
-  const rows = subj.students.map(s => {
-    const row = [s.name];
-    for (const l of subj.lessons.slice().reverse()) {
-      const a = l.attendance?.[s.id] || { present:false, note:"" };
+  // Sheet 2: Attendance matrix
+  const lessonsCols = sg.lessons.slice().reverse().map(l=> `${l.date}\n${l.topic}`);
+  const attHeader = ["Студент", ...lessonsCols];
+  const attRows = group.students.map(st=>{
+    const row = [st.name];
+    for(const l of sg.lessons.slice().reverse()){
+      const a = l.attendance?.[st.id] || {present:false,note:""};
       const mark = a.present ? "✓" : "";
-      const note = (a.note || "").trim();
+      const note = (a.note||"").trim();
       row.push(note ? `${mark} (${note})` : mark);
     }
     return row;
   });
-
-  const attendanceData = [
+  const attendanceSheet = [
     ["Предмет", subj.name],
-    ["Группа", subj.groupName || ""],
+    ["Группа", group.name],
     [],
-    header,
-    ...rows
+    attHeader,
+    ...attRows
   ];
 
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryData), "Сводка");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(attendanceData), "Посещаемость");
+  // Sheet 3: Assessments table
+  const assessSheet = [
+    ["Предмет", subj.name],
+    ["Группа", group.name],
+    [],
+    ["Тип", "Название", "Дата", "Режим", "Max", "Студент", "Балл", "Зачёт", "Комментарий"]
+  ];
+  const assessmentsSorted = sg.assessments.slice().sort((a,b)=> String(a.date||"")<String(b.date||"")? -1 : 1);
+  for(const as of assessmentsSorted){
+    const mode = as.gradingMode || "SCORE";
+    for(const st of group.students){
+      const r = as.results?.[st.id] || {score:null,passed:null,note:""};
+      assessSheet.push([
+        labelType(as.type),
+        as.title,
+        as.date || "",
+        mode,
+        as.maxScore ?? 0,
+        st.name,
+        mode==="SCORE" ? (r.score ?? "") : "",
+        mode==="PASS_FAIL" ? (r.passed===true ? "Зачтено" : (r.passed===false ? "Не зачтено" : "")) : "",
+        r.note || ""
+      ]);
+    }
+  }
 
-  const fileBase = `${safeName(subj.name,"subject")}_${safeName(subj.groupName,"group")}`;
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Сводка");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(attendanceSheet), "Посещаемость");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(assessSheet), "Активности");
+
+  const fileBase = `${safeName(subj.name,"subject")}_${safeName(group.name,"group")}`;
   XLSX.writeFile(wb, `journal_${fileBase}.xlsx`);
 }
 
-/** ============================
- *  Export PDF — active lesson (active subject)
- * ============================ */
-function exportPdfForActiveLesson() {
-  const subj = getActiveSubject();
-  const lesson = getActiveLesson();
-  if (!lesson) { alert("Сначала выбери занятие."); return; }
-  if (!subj.students.length) { alert("В группе пока нет студентов."); return; }
+function exportLessonPdf(subj, sg, group, lesson){
+  if(!lesson) return alert("Нет занятия.");
+  for(const l of sg.lessons) ensureAttendanceForLesson(l, group);
 
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const doc = new jsPDF({ unit:"pt", format:"a4" });
 
-  const title = "Журнал посещаемости";
-  const subtitle = `Предмет: ${subj.name}  |  Группа: ${subj.groupName || "—"}  |  ${lesson.date}  |  ${lesson.topic} (${lesson.type})`;
-
-  doc.setFont("helvetica", "bold");
+  doc.setFont("helvetica","bold");
   doc.setFontSize(16);
-  doc.text(title, 40, 50);
+  doc.text("Журнал посещаемости", 40, 50);
 
-  doc.setFont("helvetica", "normal");
+  doc.setFont("helvetica","normal");
   doc.setFontSize(11);
-  doc.text(subtitle, 40, 72);
+  doc.text(`Предмет: ${subj.name} | Группа: ${group.name}`, 40, 72);
+  doc.text(`Дата: ${lesson.date} | Тема: ${lesson.topic} (${lesson.lessonType})`, 40, 88);
 
-  const body = subj.students.map((s, i) => {
-    const a = lesson.attendance?.[s.id] || { present:false, note:"" };
-    return [i + 1, s.name, a.present ? "Был" : "Нет", (a.note || "").trim()];
+  const body = group.students.map((st,i)=>{
+    const a = lesson.attendance?.[st.id] || {present:false,note:""};
+    return [i+1, st.name, a.present ? "Был" : "Нет", (a.note||"").trim()];
   });
 
   doc.autoTable({
-    startY: 92,
+    startY: 108,
     head: [["#", "Студент", "Статус", "Комментарий"]],
     body,
     styles: { fontSize: 10, cellPadding: 6 },
     margin: { left: 40, right: 40 }
   });
 
-  const fileBase = `${safeName(subj.name,"subject")}_${safeName(subj.groupName,"group")}_${lesson.date}`;
+  const fileBase = `${safeName(subj.name,"subject")}_${safeName(group.name,"group")}_${lesson.date}`;
   doc.save(`attendance_${fileBase}.pdf`);
 }
 
+function exportAdmissionPdf(subj, sg, group){
+  const rulesEnabled = !!subj.settings.admissionRules?.enabled;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"pt", format:"a4" });
+
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(16);
+  doc.text("Ведомость допуска", 40, 50);
+
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(11);
+  doc.text(`Предмет: ${subj.name} | Группа: ${group.name}`, 40, 72);
+  doc.text(`Правила допуска: ${rulesEnabled ? "включены" : "выключены"}`, 40, 88);
+
+  const adm = computeAdmissionForGroup(sg, group, subj);
+
+  const body = group.students.map((st,i)=>{
+    const att = attendanceStats(sg, group, st.id).score;
+    const a = adm[st.id] || {status:null,reasons:[]};
+    const status = rulesEnabled ? (a.status ? "Допущен" : "Не допущен") : "—";
+    const reasons = rulesEnabled ? (a.reasons||[]).join("; ") : "";
+    return [i+1, st.name, `${att}/100`, status, reasons];
+  });
+
+  doc.autoTable({
+    startY: 108,
+    head: [["#", "Студент", "Посещ.", "Статус", "Причины"]],
+    body,
+    styles: { fontSize: 9, cellPadding: 5 },
+    margin: { left: 40, right: 40 },
+    columnStyles: { 4: { cellWidth: 220 } }
+  });
+
+  const fileBase = `${safeName(subj.name,"subject")}_${safeName(group.name,"group")}`;
+  doc.save(`admission_${fileBase}.pdf`);
+}
+
 /** ============================
- *  Init + SW
+ *  BACKUP / RESTORE
  * ============================ */
-(function init() {
-  // date default = today
-  const d = new Date();
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  elInpLessonDate.value = `${yyyy}-${mm}-${dd}`;
+function backupJson(){
+  const payload = { exportedAt: new Date().toISOString(), data: store };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `backup_teacher_journal.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
-  renderAll();
+function restoreJsonFromFile(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(String(reader.result||""));
+      const next = parsed?.data ?? parsed;
+      if(!next || typeof next!=="object") throw new Error("bad");
+      const ok = confirm("Восстановить из бэкапа? Текущие данные будут заменены.");
+      if(!ok) return;
+      store = next;
+      // normalize with loadStore strategy: save and reload
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      store = loadStore();
+      saveStore();
+      closeModal();
+      renderTab();
+      alert("Готово!");
+    } catch {
+      alert("Не удалось прочитать бэкап. Проверь файл JSON.");
+    }
+  };
+  reader.readAsText(file);
+}
 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+/** ============================
+ *  SUBJECT SETTINGS MODAL
+ * ============================ */
+function openSubjectSettingsModal(subj){
+  const s = deepClone(subj.settings);
+  const comps = s.components.slice().sort((a,b)=> labelType(a.type).localeCompare(labelType(b.type)));
+
+  const compRows = comps.map(c=>{
+    const maxField = c.gradingMode==="SCORE"
+      ? `<input type="number" min="0" step="1" id="max_${c.type}" value="${c.maxScore ?? 0}">`
+      : `<input type="number" min="0" step="1" id="max_${c.type}" value="0" disabled>`;
+    return `
+      <tr>
+        <td style="width:120px"><span class="mono">${labelType(c.type)}</span></td>
+        <td style="width:90px"><input type="checkbox" id="en_${c.type}" ${c.enabled?"checked":""}></td>
+        <td style="width:160px"><input id="title_${c.type}" value="${(c.title||"").replaceAll('"',"&quot;")}"></td>
+        <td style="width:160px">
+          <select id="mode_${c.type}">
+            <option value="SCORE">SCORE</option>
+            <option value="PASS_FAIL">PASS_FAIL</option>
+          </select>
+        </td>
+        <td style="width:110px">${maxField}</td>
+        <td style="width:110px"><input type="checkbox" id="req_${c.type}" ${c.requiredForAdmission?"checked":""}></td>
+      </tr>
+    `;
+  }).join("");
+
+  const requiredTypesOptions = comps
+    .filter(c=>c.enabled)
+    .map(c=>`<option value="${c.type}">${labelType(c.type)}</option>`)
+    .join("");
+
+  openModal(
+    `⚙️ Настройки: ${subj.name}`,
+    `
+      <div class="two">
+        <div>
+          <label>Посещаемость: учитывать</label>
+          <div class="checkbox"><input type="checkbox" id="attEnabled" ${s.attendance.enabled ? "checked":""}><span class="muted">включено</span></div>
+        </div>
+        <div>
+          <label>Минимум посещаемости для допуска (0–100)</label>
+          <input type="number" min="0" max="100" step="1" id="attMin" value="${s.attendance.minScoreForAdmission ?? 70}">
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <h3 style="margin:0 0 8px; font-size:13px">Контроль и активности</h3>
+        <div style="overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Тип</th><th>Вкл</th><th>Название</th><th>Режим</th><th>Max</th><th>Для допуска</th>
+              </tr>
+            </thead>
+            <tbody>${compRows}</tbody>
+          </table>
+        </div>
+        <div class="muted" style="margin-top:8px">
+          Max применяется по умолчанию при создании активности. Для PASS_FAIL Max не нужен.
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <h3 style="margin:0 0 8px; font-size:13px">Допуск</h3>
+        <div class="two">
+          <div>
+            <label>Считать допуск</label>
+            <div class="checkbox"><input type="checkbox" id="admEnabled" ${s.admissionRules.enabled?"checked":""}><span class="muted">включено</span></div>
+          </div>
+          <div>
+            <label>Логика</label>
+            <select id="admLogic">
+              <option value="AND">AND (всё обязательно)</option>
+              <option value="OR">OR (достаточно одного)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two" style="margin-top:10px">
+          <div>
+            <label>Учитывать посещаемость в допуске</label>
+            <div class="checkbox"><input type="checkbox" id="useAtt" ${s.admissionRules.requirements.useAttendance?"checked":""}><span class="muted">да</span></div>
+          </div>
+          <div>
+            <label>Порог посещаемости (0–100)</label>
+            <input type="number" min="0" max="100" step="1" id="admAttMin" value="${s.admissionRules.requirements.attendanceMinScore ?? s.attendance.minScoreForAdmission ?? 70}">
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>Обязательные типы активности (для допуска)</label>
+          <select id="reqTypes" multiple style="height:120px"></select>
+          <div class="muted" style="margin-top:6px">Выделяй несколько с Ctrl/Cmd (на телефоне — тапами по списку).</div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>Минимальные баллы по типам (только для SCORE)</label>
+          <div id="minByType"></div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>Тесты на занятии</label>
+          <div class="checkbox">
+            <input type="checkbox" id="allTests" ${s.admissionRules.requirements.requireAllInClassTestsPassed?"checked":""}>
+            <span class="muted">требовать “все тесты пройдены”</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint">
+        Важно: настройки — для всего предмета. Журнал (занятия/оценки) — отдельно по каждой группе в предмете.
+      </div>
+    `,
+    [
+      { text:"Отмена", className:"btn", onClick: closeModal },
+      { text:"Сохранить", className:"btn primary", onClick: ()=>{
+        // collect
+        const attEnabled = document.getElementById("attEnabled").checked;
+        const attMin = clampInt(document.getElementById("attMin").value, 0, 100, 70);
+
+        const newComps = [];
+        for(const ct of COMPONENT_TYPES){
+          const en = document.getElementById(`en_${ct.type}`)?.checked ?? false;
+          const title = document.getElementById(`title_${ct.type}`)?.value?.trim() || ct.label;
+          const mode = document.getElementById(`mode_${ct.type}`)?.value || ct.defaultMode;
+          let max = clampInt(document.getElementById(`max_${ct.type}`)?.value, 0, 10000, ct.defaultMax);
+          const req = document.getElementById(`req_${ct.type}`)?.checked ?? false;
+
+          if(mode==="PASS_FAIL") max = 0;
+          if(mode==="SCORE" && max<=0 && en) {
+            return alert(`Для ${ct.label} (SCORE) max должен быть > 0.`);
+          }
+
+          newComps.push({ type: ct.type, enabled: en, title, gradingMode: mode, maxScore: max, requiredForAdmission: req });
+        }
+
+        const admEnabled = document.getElementById("admEnabled").checked;
+        const admLogic = document.getElementById("admLogic").value;
+        const useAtt = document.getElementById("useAtt").checked;
+        const admAttMin = clampInt(document.getElementById("admAttMin").value, 0, 100, attMin);
+        const allTests = document.getElementById("allTests").checked;
+
+        // required types from multiple select
+        const reqSel = document.getElementById("reqTypes");
+        const selectedTypes = Array.from(reqSel.selectedOptions).map(o=>o.value);
+
+        // minByType values
+        const minByType = {};
+        for(const t of selectedTypes){
+          const cs = newComps.find(x=>x.type===t);
+          if(cs?.gradingMode==="SCORE"){
+            const inp = document.getElementById(`min_${t}`);
+            const v = clampInt(inp?.value, 0, cs.maxScore || 10000, 0);
+            minByType[t] = v;
+          }
+        }
+
+        subj.settings = {
+          attendance: {
+            enabled: attEnabled,
+            scoreMode: "PROPORTIONAL_0_100",
+            minScoreForAdmission: attMin
+          },
+          components: newComps,
+          admissionRules: {
+            enabled: admEnabled,
+            logic: admLogic,
+            requirements: {
+              useAttendance: useAtt,
+              attendanceMinScore: admAttMin,
+              requiredComponentTypes: selectedTypes,
+              minScoresByType: minByType,
+              requireAllInClassTestsPassed: allTests
+            }
+          }
+        };
+
+        saveStore();
+        closeModal();
+        renderTab();
+      }}
+    ]
+  );
+
+  // init dropdowns for each component mode
+  for(const ct of COMPONENT_TYPES){
+    const modeSel = document.getElementById(`mode_${ct.type}`);
+    const c = s.components.find(x=>x.type===ct.type);
+    modeSel.value = c?.gradingMode || ct.defaultMode;
+
+    modeSel.addEventListener("change", ()=>{
+      const maxInp = document.getElementById(`max_${ct.type}`);
+      if(modeSel.value==="PASS_FAIL"){
+        maxInp.value = "0";
+        maxInp.disabled = true;
+      } else {
+        maxInp.disabled = false;
+        if(Number(maxInp.value) <= 0) maxInp.value = String(c?.maxScore ?? ct.defaultMax ?? 10);
+      }
     });
   }
-})();
+
+  // admission init values
+  document.getElementById("admLogic").value = s.admissionRules.logic || "AND";
+
+  // required types multi-select
+  const reqTypes = document.getElementById("reqTypes");
+  reqTypes.innerHTML = "";
+  const enabledNow = comps.filter(c=>{
+    // from cloned settings, not live
+    return document.getElementById(`en_${c.type}`)?.checked ?? c.enabled;
+  });
+
+  function rebuildReqTypes(){
+    const prev = new Set(Array.from(reqTypes.selectedOptions).map(o=>o.value));
+    reqTypes.innerHTML = "";
+
+    const list = COMPONENT_TYPES.map(ct=>{
+      const en = document.getElementById(`en_${ct.type}`)?.checked ?? false;
+      const title = document.getElementById(`title_${ct.type}`)?.value?.trim() || ct.label;
+      const mode = document.getElementById(`mode_${ct.type}`)?.value || ct.defaultMode;
+      const max = Number(document.getElementById(`max_${ct.type}`)?.value || 0);
+      return { type: ct.type, enabled: en, title, gradingMode: mode, maxScore: max };
+    }).filter(x=>x.enabled);
+
+    for(const c of list){
+      const opt = document.createElement("option");
+      opt.value = c.type;
+      opt.textContent = `${labelType(c.type)} (${c.gradingMode})`;
+      if(prev.has(c.type) || (s.admissionRules.requirements.requiredComponentTypes||[]).includes(c.type)) opt.selected = true;
+      reqTypes.appendChild(opt);
+    }
+    rebuildMinByType(list);
+  }
+
+  function rebuildMinByType(list){
+    const box = document.getElementById("minByType");
+    const selected = new Set(Array.from(reqTypes.selectedOptions).map(o=>o.value));
+    const html = [];
+
+    for(const c of list){
+      if(!selected.has(c.type)) continue;
+      if((document.getElementById(`mode_${c.type}`)?.value) === "SCORE"){
+        const def = s.admissionRules.requirements.minScoresByType?.[c.type] ?? 0;
+        const max = clampInt(document.getElementById(`max_${c.type}`)?.value, 0, 10000, c.maxScore || 10000);
+        html.push(`
+          <div class="two" style="margin-bottom:8px">
+            <div class="pill">${labelType(c.type)} min</div>
+            <input type="number" id="min_${c.type}" min="0" max="${max}" step="1" value="${def}">
+          </div>
+        `);
+      }
+    }
+    box.innerHTML = html.length ? html.join("") : `<div class="muted">Нет выбранных SCORE-типов.</div>`;
+  }
+
+  // Wire changes: enabling types affects required list
+  for(const ct of COMPONENT_TYPES){
+    const en = document.getElementById(`en_${ct.type}`);
+    const mode = document.getElementById(`mode_${ct.type}`);
+    const max = document.getElementById(`max_${ct.type}`);
+    en.addEventListener("change", rebuildReqTypes);
+    mode.addEventListener("change", rebuildReqTypes);
+    max.addEventListener("input", rebuildReqTypes);
+  }
+  reqTypes.addEventListener("change", rebuildReqTypes);
+
+  rebuildReqTypes();
+}
+
+function clampInt(v, min, max, fallback){
+  const n = Number(v);
+  if(!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+/** ============================
+ *  GROUPS DIRECTORY MODAL
+ * ============================ */
+function openManageGroupsModal(){
+  const groups = store.groups;
+
+  const list = groups.map(g=>`
+    <tr>
+      <td class="mono">${g.name}</td>
+      <td class="mono">${g.students.length}</td>
+      <td style="width:230px">
+        <button class="btn small" data-act="edit" data-id="${g.id}">Редактировать</button>
+        <button class="btn small danger" data-act="del" data-id="${g.id}">Удалить</button>
+      </td>
+    </tr>
+  `).join("");
+
+  openModal(
+    "Группы (справочник)",
+    `
+      <div class="row">
+        <input id="newGroupName" placeholder="Название группы (например ИБ-21)">
+        <button class="btn primary" id="btnCreateGroup">Создать группу</button>
+      </div>
+      <div style="margin-top:10px; overflow:auto">
+        <table>
+          <thead><tr><th>Группа</th><th style="width:90px">Студентов</th><th style="width:240px">Действия</th></tr></thead>
+          <tbody>${list || `<tr><td colspan="3" class="muted">Нет групп.</td></tr>`}</tbody>
+        </table>
+      </div>
+      <div class="hint">
+        Группа — это список студентов. Её можно подключать к разным предметам (журналы будут раздельны).
+      </div>
+    `,
+    [{ text:"Готово", className:"btn", onClick: ()=>{ closeModal(); renderTab(); } }]
+  );
+
+  document.getElementById("btnCreateGroup").addEventListener("click", ()=>{
+    const name = document.getElementById("newGroupName").value.trim();
+    if(!name) return alert("Название группы не пустое.");
+    const g = { id: uid("grp"), name, students:[] };
+    store.groups.unshift(g);
+    saveStore();
+    closeModal();
+    openManageGroupsModal();
+  });
+
+  modalBody.querySelectorAll("button[data-act]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const act = b.dataset.act;
+      const id = b.dataset.id;
+      const g = getGroup(id);
+      if(!g) return;
+
+      if(act==="edit") return openEditGroupModal(g);
+      if(act==="del"){
+        // if group is used by some subjectGroups
+        const used = store.subjectGroups.filter(sg=>sg.groupId===g.id).length;
+        const ok = confirm(`Удалить группу "${g.name}"? Она используется в ${used} журнал(ах) предметов. Это удалит связь и данные этих журналов.`);
+        if(!ok) return;
+
+        // remove subjectGroups that reference it
+        store.subjectGroups = store.subjectGroups.filter(sg=>sg.groupId!==g.id);
+        // remove group
+        store.groups = store.groups.filter(x=>x.id!==g.id);
+
+        // repair active selections
+        if(!store.groups.length){
+          store.groups.push({ id: uid("grp"), name:"ИБ-21", students:[] });
+        }
+        if(!store.subjectGroups.length){
+          const s = activeSubject() || store.subjects[0];
+          const sgNew = { id: uid("sg"), subjectId: s.id, groupId: store.groups[0].id, meta:{}, lessons:[], assessments:[] };
+          store.subjectGroups.push(sgNew);
+          store.activeSubjectGroupId = sgNew.id;
+        } else {
+          store.activeSubjectGroupId = store.subjectGroups[0].id;
+        }
+
+        saveStore();
+        closeModal();
+        openManageGroupsModal();
+      }
+    });
+  });
+}
+
+function openEditGroupModal(group){
+  // render students list
+  const rows = group.students.map((st,i)=>`
+    <tr>
+      <td class="mono">${i+1}</td>
+      <td><input data-st="${st.id}" class="stName" value="${(st.name||"").replaceAll('"',"&quot;")}"></td>
+      <td style="width:110px"><button class="btn small danger" data-del="${st.id}">Удалить</button></td>
+    </tr>
+  `).join("");
+
+  openModal(
+    `Редактировать группу: ${group.name}`,
+    `
+      <div class="two">
+        <div>
+          <label>Название группы</label>
+          <input id="grpName" value="${(group.name||"").replaceAll('"',"&quot;")}">
+        </div>
+        <div>
+          <label>Добавить студента (ФИО)</label>
+          <div class="row">
+            <input id="newStudentName" placeholder="Например: Иванова Мария">
+            <button class="btn teal" id="btnAddStudent">Добавить</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px; overflow:auto">
+        <table>
+          <thead><tr><th style="width:60px">#</th><th>ФИО</th><th style="width:130px">Действия</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="3" class="muted">Пока нет студентов.</td></tr>`}</tbody>
+        </table>
+      </div>
+
+      <div class="hint">
+        Изменение состава группы повлияет на все журналы, где эта группа используется:
+        новые студенты появятся в занятиях/активностях с пустыми отметками.
+      </div>
+    `,
+    [
+      { text:"Назад", className:"btn", onClick: ()=>{ closeModal(); openManageGroupsModal(); } },
+      { text:"Сохранить", className:"btn primary", onClick: ()=>{
+        const newName = document.getElementById("grpName").value.trim();
+        if(!newName) return alert("Название группы не пустое.");
+        group.name = newName;
+
+        // update student names
+        modalBody.querySelectorAll(".stName").forEach(inp=>{
+          const id = inp.dataset.st;
+          const st = group.students.find(x=>x.id===id);
+          if(st){
+            const n = inp.value.trim();
+            if(n) st.name = n;
+          }
+        });
+
+        // propagate: ensure attendance/results structures in all subjectGroups that use this group
+        for(const sg of store.subjectGroups.filter(sg=>sg.groupId===group.id)){
+          for(const l of sg.lessons) ensureAttendanceForLesson(l, group);
+          for(const a of sg.assessments) ensureResultsForAssessment(a, group);
+        }
+
+        saveStore();
+        closeModal();
+        renderTab();
+      }}
+    ]
+  );
+
+  document.getElementById("btnAddStudent").addEventListener("click", ()=>{
+    const name = document.getElementById("newStudentName").value.trim();
+    if(!name) return;
+    group.students.push({ id: uid("st"), name });
+    saveStore();
+    closeModal();
+    openEditGroupModal(group);
+  });
+
+  modalBody.querySelectorAll("button[data-del]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const stId = btn.dataset.del;
+      const st = group.students.find(x=>x.id===stId);
+      const ok = confirm(`Удалить студента "${st?.name||""}" из группы?`);
+      if(!ok) return;
+      group.students = group.students.filter(x=>x.id!==stId);
+
+      // Do not delete historical data keys; just stop showing them. But we can also prune:
+      for(const sg of store.subjectGroups.filter(sg=>sg.groupId===group.id)){
+        for(const l of sg.lessons){
+          if(l.attendance) delete l.attendance[stId];
+        }
+        for(const a of sg.assessments){
+          if(a.results) delete a.results[stId];
+        }
+      }
+
+      saveStore();
+      closeModal();
+      openEditGroupModal(group);
+    });
+  });
+}
+
+/** ============================
+ *  SUBJECT CRUD / GROUP-IN-SUBJECT
+ * ============================ */
+selSubject.addEventListener("change", ()=>{
+  store.activeSubjectId = selSubject.value;
+  // set active subjectGroup to first matching subject
+  const sgs = store.subjectGroups.filter(x=>x.subjectId===store.activeSubjectId);
+  if(sgs.length) store.activeSubjectGroupId = sgs[0].id;
+  else {
+    // create connection to first group
+    const g = store.groups[0];
+    const sg = { id: uid("sg"), subjectId: store.activeSubjectId, groupId: g.id, meta:{}, lessons:[], assessments:[] };
+    store.subjectGroups.push(sg);
+    store.activeSubjectGroupId = sg.id;
+  }
+  saveStore();
+  renderTab();
+});
+
+selSubjectGroup.addEventListener("change", ()=>{
+  store.activeSubjectGroupId = selSubjectGroup.value;
+  saveStore();
+  renderTab();
+});
+
+document.getElementById("btnAddSubject").addEventListener("click", ()=>{
+  const name = prompt("Название предмета:", "Новый предмет");
+  if(!name) return;
+  const subj = { id: uid("subj"), name: name.trim(), settings: defaultSubjectSettings() };
+  store.subjects.unshift(subj);
+
+  // do not auto create subjectGroup unless user wants; but UX better: create with first group
+  const g = store.groups[0] || ({ id: uid("grp"), name:"ИБ-21", students:[] });
+  if(!store.groups.length) store.groups.push(g);
+  const sg = { id: uid("sg"), subjectId: subj.id, groupId: g.id, meta:{}, lessons:[], assessments:[] };
+  store.subjectGroups.unshift(sg);
+
+  store.activeSubjectId = subj.id;
+  store.activeSubjectGroupId = sg.id;
+  saveStore();
+  renderTab();
+});
+
+document.getElementById("btnRenameSubject").addEventListener("click", ()=>{
+  const subj = activeSubject();
+  const name = prompt("Новое название предмета:", subj.name);
+  if(!name) return;
+  subj.name = name.trim();
+  saveStore();
+  renderTab();
+});
+
+document.getElementById("btnDeleteSubject").addEventListener("click", ()=>{
+  const subj = activeSubject();
+  const used = store.subjectGroups.filter(x=>x.subjectId===subj.id).length;
+  const ok = confirm(`Удалить предмет "${subj.name}"? Будут удалены ${used} журнал(ов) групп в этом предмете.`);
+  if(!ok) return;
+
+  store.subjectGroups = store.subjectGroups.filter(x=>x.subjectId!==subj.id);
+  store.subjects = store.subjects.filter(x=>x.id!==subj.id);
+
+  if(!store.subjects.length){
+    const fresh = newRootStore();
+    store = fresh;
+  } else {
+    store.activeSubjectId = store.subjects[0].id;
+    const sgs = store.subjectGroups.filter(x=>x.subjectId===store.activeSubjectId);
+    store.activeSubjectGroupId = sgs[0]?.id || store.subjectGroups[0]?.id;
+  }
+  saveStore();
+  renderTab();
+});
+
+document.getElementById("btnSubjectSettings").addEventListener("click", ()=>{
+  openSubjectSettingsModal(activeSubject());
+});
+
+document.getElementById("btnManageGroups").addEventListener("click", openManageGroupsModal);
+
+document.getElementById("btnAddGroupToSubject").addEventListener("click", ()=>{
+  const subj = activeSubject();
+  // pick existing group
+  const options = store.groups.map(g=>`<option value="${g.id}">${g.name}</option>`).join("");
+  openModal(
+    `Добавить группу в предмет: ${subj.name}`,
+    `
+      <label>Выбери существующую группу</label>
+      <select id="pickGroup">${options}</select>
+      <div class="hint">
+        Для этой пары Предмет×Группа журнал начнётся с нуля (занятия/контроль пустые).
+      </div>
+    `,
+    [
+      { text:"Отмена", className:"btn", onClick: closeModal },
+      { text:"Добавить", className:"btn teal", onClick: ()=>{
+        const groupId = document.getElementById("pickGroup").value;
+        // prevent duplicates
+        if(store.subjectGroups.some(x=>x.subjectId===subj.id && x.groupId===groupId)){
+          alert("Эта группа уже добавлена в предмет.");
+          return;
+        }
+        const sg = { id: uid("sg"), subjectId: subj.id, groupId, meta:{}, lessons:[], assessments:[] };
+        store.subjectGroups.unshift(sg);
+        store.activeSubjectGroupId = sg.id;
+        saveStore();
+        closeModal();
+        renderTab();
+      }}
+    ]
+  );
+});
+
+document.getElementById("btnRemoveGroupFromSubject").addEventListener("click", ()=>{
+  const subj = activeSubject();
+  const sg = activeSubjectGroup();
+  const group = activeGroup();
+  const ok = confirm(`Убрать группу "${group.name}" из предмета "${subj.name}"? Это удалит занятия и оценки этой связки.`);
+  if(!ok) return;
+
+  store.subjectGroups = store.subjectGroups.filter(x=>x.id!==sg.id);
+
+  // pick another sg for subject
+  const sgs = store.subjectGroups.filter(x=>x.subjectId===subj.id);
+  store.activeSubjectGroupId = sgs[0]?.id || store.subjectGroups[0]?.id || null;
+
+  // if no subjectGroups remain at all, create one with first group
+  if(!store.activeSubjectGroupId){
+    const g = store.groups[0];
+    const sgNew = { id: uid("sg"), subjectId: subj.id, groupId: g.id, meta:{}, lessons:[], assessments:[] };
+    store.subjectGroups.push(sgNew);
+    store.activeSubjectGroupId = sgNew.id;
+  }
+
+  saveStore();
+  renderTab();
+});
+
+/** ============================
+ *  HEADER: backup/restore/reset
+ * ============================ */
+document.getElementById("btnBackup").addEventListener("click", backupJson);
+document.getElementById("btnRestore").addEventListener("click", ()=> document.getElementById("fileRestore").click());
+document.getElementById("fileRestore").addEventListener("change", (e)=>{
+  const f = e.target.files?.[0];
+  e.target.value = "";
+  if(!f) return;
+  restoreJsonFromFile(f);
+});
+
+document.getElementById("btnResetAll").addEventListener("click", ()=>{
+  const ok = confirm("Сбросить ВСЁ? Это удалит все предметы, группы и журналы.");
+  if(!ok) return;
+  localStorage.removeItem(STORAGE_KEY);
+  store = newRootStore();
+  saveStore();
+  renderTab();
+});
+
+/** ============================
+ *  INIT
+ * ============================ */
+renderTab();
+
+// Service worker
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>
