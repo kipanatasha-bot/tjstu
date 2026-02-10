@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Журнал преподавателя</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Журнал">
+
+  <!-- SheetJS (Excel) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- jsPDF (PDF) + autotable -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --bg:#0b0f14; --card:#101826; --muted:#8aa0b8; --text:#eaf2ff;
+      --accent:#7c5cff; --accent2:#2dd4bf; --danger:#fb7185;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 20% -10%, rgba(124,92,255,.25), transparent 55%),
+        radial-gradient(1000px 600px at 85% 0%, rgba(45,212,191,.18), transparent 55%),
+        var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background:linear-gradient(to bottom, rgba(11,15,20,.92), rgba(11,15,20,.65));
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:18px 16px;}
+    .top{display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+    .brand{display:flex; gap:12px; align-items:center;}
+    .logo{
+      width:42px; height:42px; border-radius:14px;
+      background:linear-gradient(135deg, rgba(124,92,255,.9), rgba(45,212,191,.9));
+      box-shadow: var(--shadow);
+    }
+    h1{margin:0; font-size:18px; letter-spacing:.2px}
+    .sub{margin:2px 0 0; color:var(--muted); font-size:13px}
+
+    .grid{display:grid; grid-template-columns: 1.05fr .95fr; gap:14px; align-items:start; margin-top:16px;}
+    @media (max-width: 920px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      background:linear-gradient(180deg, rgba(16,24,38,.95), rgba(16,24,38,.75));
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card h2{
+      margin:0; padding:16px 16px 10px; font-size:16px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .divider{height:1px; background:rgba(255,255,255,.06); margin:0 16px 14px}
+    .body{padding:0 16px 16px}
+    .muted{color:var(--muted); font-size:13px}
+    label{font-size:12px; color:var(--muted); display:block; margin-bottom:6px}
+    input, select{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(9,12,18,.6);
+      color:var(--text);
+      outline:none;
+      font-family:inherit;
+    }
+    input:focus, select:focus{
+      border-color: rgba(124,92,255,.55);
+      box-shadow:0 0 0 4px rgba(124,92,255,.12);
+    }
+    .btn{
+      border:0; padding:11px 13px; border-radius:14px; cursor:pointer;
+      background:rgba(255,255,255,.08); color:var(--text);
+      transition: transform .04s ease, background .15s ease;
+      font-family:inherit;
+    }
+    .btn:hover{background:rgba(255,255,255,.12)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{background:linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.55));}
+    .btn.teal{background:linear-gradient(135deg, rgba(45,212,191,.95), rgba(45,212,191,.45));}
+    .btn.danger{background:linear-gradient(135deg, rgba(251,113,133,.95), rgba(251,113,133,.45));}
+    .btn.small{padding:8px 10px; border-radius:12px; font-size:13px}
+    .btn-row{display:flex; gap:10px; flex-wrap:wrap}
+    .field-row{display:grid; grid-template-columns: 1fr 1fr; gap:12px}
+    @media (max-width: 560px){ .field-row{grid-template-columns:1fr} }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      font-size:13px;
+    }
+    .chip{
+      display:inline-flex; gap:6px; align-items:center;
+      padding:6px 10px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .mono{font-family:var(--mono)}
+    .right{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+    .hint{
+      background:rgba(124,92,255,.10);
+      border:1px solid rgba(124,92,255,.18);
+      border-radius:16px;
+      padding:12px;
+      color:#dfe8ff;
+      font-size:13px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.06);
+    }
+    th, td{
+      text-align:left;
+      padding:10px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      font-size:13px;
+      vertical-align:middle;
+    }
+    th{color:var(--muted); font-weight:600; background:rgba(255,255,255,.03)}
+    tr:last-child td{border-bottom:none}
+    .checkbox{display:flex; align-items:center; gap:10px;}
+    .checkbox input{width:auto}
+    .footer-note{padding:12px 16px; border-top:1px solid rgba(255,255,255,.06); color:var(--muted); font-size:12px}
+    .kpi{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+
+    .subject-bar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin-top:10px;
+    }
+    .subject-bar select{min-width:240px}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Журнал преподавателя</h1>
+          <div class="sub">Предмет → группа → занятия → посещаемость → баллы → экспорт</div>
+
+          <div class="subject-bar">
+            <select id="selSubject"></select>
+            <button class="btn small primary" id="btnAddSubject">+ Предмет</button>
+            <button class="btn small danger" id="btnDeleteSubject">Удалить предмет</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="right">
+        <span class="pill">Предмет: <span class="mono" id="subjectName">—</span></span>
+        <span class="pill">Группа: <span class="mono" id="groupName">—</span></span>
+        <button class="btn small" id="btnResetAll">Сбросить всё</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- LEFT -->
+    <section class="card">
+      <h2>
+        <span>Студенты и сводка</span>
+        <span class="chip" id="studentsCount">0</span>
+      </h2>
+      <div class="divider"></div>
+
+      <div class="body">
+        <div class="field-row">
+          <div>
+            <label>Название группы (для выбранного предмета)</label>
+            <input id="inpGroup" placeholder="Например: ИБ-21" />
+          </div>
+          <div>
+            <label>ФИО студента</label>
+            <input id="inpStudent" placeholder="Например: Иванова Мария" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="btn-row">
+          <button class="btn primary" id="btnSaveGroup">Сохранить группу</button>
+          <button class="btn teal" id="btnAddStudent">Добавить студента</button>
+        </div>
+
+        <div class="kpi">
+          <span class="pill">Занятий: <span class="mono" id="kpiLessons">0</span></span>
+          <span class="pill">Средняя посещаемость: <span class="mono" id="kpiAvg">0</span>/100</span>
+        </div>
+
+        <div style="margin-top:12px" class="hint">
+          Баллы посещаемости: <span class="mono">100</span> = без пропусков на текущий момент.
+          Формула: <span class="mono">(A / N) × 100</span>, где N — проведённые занятия, A — посещённые.
+        </div>
+
+        <div style="margin-top:14px; overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:44px">#</th>
+                <th>ФИО</th>
+                <th style="width:90px">Балл</th>
+                <th style="width:90px">Пропуски</th>
+                <th style="width:110px">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Клик по ФИО — переименовать. Баллы и пропуски считаются по занятиям выбранного предмета.
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="card">
+      <h2>
+        <span>Занятия и посещаемость</span>
+        <span class="chip" id="lessonsCount">0</span>
+      </h2>
+      <div class="divider"></div>
+
+      <div class="body">
+        <div class="field-row">
+          <div>
+            <label>Дата занятия</label>
+            <input type="date" id="inpLessonDate" />
+          </div>
+          <div>
+            <label>Тема занятия</label>
+            <input id="inpLessonTopic" placeholder="Например: SWOT-анализ" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Тип занятия</label>
+          <select id="selLessonType">
+            <option value="Лекция">Лекция</option>
+            <option value="Практика" selected>Практика</option>
+            <option value="Лабораторная">Лабораторная</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+
+        <div style="margin-top:12px" class="btn-row">
+          <button class="btn primary" id="btnAddLesson">Добавить занятие</button>
+          <button class="btn" id="btnOpenLesson">Открыть выбранное</button>
+        </div>
+
+        <div style="margin-top:14px">
+          <label>Выбери занятие</label>
+          <select id="selLesson"></select>
+        </div>
+
+        <div style="margin-top:14px" class="btn-row">
+          <button class="btn teal" id="btnExportXlsx">Экспорт в Excel (.xlsx)</button>
+          <button class="btn" id="btnExportPdf">PDF по занятию</button>
+        </div>
+
+        <div style="margin-top:10px" class="btn-row">
+          <button class="btn" id="btnBackup">Скачать резервную копию (JSON)</button>
+          <button class="btn" id="btnRestore">Загрузить резервную копию (JSON)</button>
+          <input type="file" id="fileRestore" accept="application/json" style="display:none" />
+        </div>
+
+        <div style="margin-top:14px; overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:44px">#</th>
+                <th>ФИО</th>
+                <th style="width:90px">Был</th>
+                <th style="width:160px">Комментарий</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Всё хранится отдельно по каждому предмету. Перед вводом убедись, что выбран правильный предмет.
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/** =========================================================
+ *  STORE V3 with subjects
+ *  store = { version, activeSubjectId, subjects: [Subject] }
+ *  Subject = { id, name, groupName, students, lessons }
+ * ========================================================= */
+const STORAGE_KEY = "teacher_journal_v3";
+
+function uid() {
+  return Math.random().toString(16).slice(2) + Date.now().toString(16);
+}
+
+function newSubject(name) {
+  return {
+    id: uid(),
+    name: (name || "Новый предмет").trim(),
+    groupName: "",
+    students: [],
+    lessons: []
+  };
+}
+
+function normalizeSubject(subj) {
+  subj.name ??= "Без названия";
+  subj.groupName ??= "";
+  subj.students ??= [];
+  subj.lessons ??= [];
+  for (const l of subj.lessons) {
+    l.type ??= "Практика";
+    l.attendance ??= {};
+  }
+  return subj;
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const first = newSubject("Предмет 1");
+      return { version: 3, activeSubjectId: first.id, subjects: [first] };
+    }
+    const s = JSON.parse(raw);
+    // migrate/normalize
+    if (!s || typeof s !== "object") throw new Error("bad");
+    s.version ??= 3;
+
+    // If older single-subject store was imported, try to wrap it
+    if (!Array.isArray(s.subjects)) {
+      // maybe it's v2 format with groupName/students/lessons
+      if (typeof s.groupName === "string" && Array.isArray(s.students) && Array.isArray(s.lessons)) {
+        const subj = newSubject("Предмет 1");
+        subj.groupName = s.groupName || "";
+        subj.students = s.students || [];
+        subj.lessons = s.lessons || [];
+        s = { version: 3, activeSubjectId: subj.id, subjects: [subj] };
+      } else {
+        const first = newSubject("Предмет 1");
+        s = { version: 3, activeSubjectId: first.id, subjects: [first] };
+      }
+    }
+
+    s.subjects = s.subjects.map(normalizeSubject);
+    if (!s.subjects.length) {
+      const first = newSubject("Предмет 1");
+      s.subjects = [first];
+      s.activeSubjectId = first.id;
+    }
+    if (!s.activeSubjectId || !s.subjects.some(x => x.id === s.activeSubjectId)) {
+      s.activeSubjectId = s.subjects[0].id;
+    }
+    return s;
+  } catch {
+    const first = newSubject("Предмет 1");
+    return { version: 3, activeSubjectId: first.id, subjects: [first] };
+  }
+}
+
+function saveStore(s) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+}
+
+let rootStore = loadStore();
+let activeLessonId = null;
+
+/** ============================
+ *  Active subject getter/setter
+ * ============================ */
+function getActiveSubject() {
+  return rootStore.subjects.find(s => s.id === rootStore.activeSubjectId) || rootStore.subjects[0];
+}
+
+function setActiveSubject(id) {
+  if (rootStore.subjects.some(s => s.id === id)) {
+    rootStore.activeSubjectId = id;
+    activeLessonId = null; // reset lesson selection per subject
+    saveStore(rootStore);
+    renderAll();
+  }
+}
+
+/** ============================
+ *  DOM refs
+ * ============================ */
+const elSelSubject = document.getElementById("selSubject");
+const elSubjectName = document.getElementById("subjectName");
+const elGroupName = document.getElementById("groupName");
+
+const elInpGroup = document.getElementById("inpGroup");
+const elInpStudent = document.getElementById("inpStudent");
+const elStudentsTbody = document.getElementById("studentsTbody");
+const elStudentsCount = document.getElementById("studentsCount");
+const elLessonsCount = document.getElementById("lessonsCount");
+const elKpiLessons = document.getElementById("kpiLessons");
+const elKpiAvg = document.getElementById("kpiAvg");
+
+const elInpLessonDate = document.getElementById("inpLessonDate");
+const elInpLessonTopic = document.getElementById("inpLessonTopic");
+const elSelLessonType = document.getElementById("selLessonType");
+const elSelLesson = document.getElementById("selLesson");
+const elAttendanceTbody = document.getElementById("attendanceTbody");
+
+const elFileRestore = document.getElementById("fileRestore");
+
+/** ============================
+ *  Helpers: stats (per subject)
+ * ============================ */
+function studentAttendanceStats(subj, studentId) {
+  const N = subj.lessons.length;
+  if (N === 0) return { N: 0, A: 0, absences: 0, score: 0 };
+
+  let A = 0;
+  for (const l of subj.lessons) {
+    const a = l.attendance?.[studentId];
+    if (a?.present) A += 1;
+  }
+  const absences = N - A;
+  const score = Math.round((A / N) * 100);
+  return { N, A, absences, score };
+}
+
+function avgAttendanceScore(subj) {
+  if (!subj.students.length) return 0;
+  const sum = subj.students.reduce((acc, s) => acc + studentAttendanceStats(subj, s.id).score, 0);
+  return Math.round(sum / subj.students.length);
+}
+
+function safeName(str, fallback) {
+  const s = (str || "").replace(/[^\p{L}\p{N}\-_ ]/gu, "").trim();
+  return s || fallback;
+}
+
+/** ============================
+ *  Subject actions
+ * ============================ */
+elSelSubject.addEventListener("change", () => setActiveSubject(elSelSubject.value));
+
+document.getElementById("btnAddSubject").addEventListener("click", () => {
+  const name = prompt("Название предмета:", "Новый предмет");
+  if (!name) return;
+  const subj = newSubject(name);
+  rootStore.subjects.unshift(subj);
+  rootStore.activeSubjectId = subj.id;
+  saveStore(rootStore);
+  renderAll();
+});
+
+document.getElementById("btnDeleteSubject").addEventListener("click", () => {
+  const subj = getActiveSubject();
+  const ok = confirm(`Удалить предмет "${subj.name}"? Будут удалены группа, студенты, занятия и отметки.`);
+  if (!ok) return;
+
+  rootStore.subjects = rootStore.subjects.filter(s => s.id !== subj.id);
+  if (!rootStore.subjects.length) {
+    const first = newSubject("Предмет 1");
+    rootStore.subjects = [first];
+    rootStore.activeSubjectId = first.id;
+  } else {
+    rootStore.activeSubjectId = rootStore.subjects[0].id;
+  }
+  activeLessonId = null;
+  saveStore(rootStore);
+  renderAll();
+});
+
+document.getElementById("btnResetAll").addEventListener("click", () => {
+  const ok = confirm("Сбросить ВСЁ? Это удалит все предметы и все данные.");
+  if (!ok) return;
+  localStorage.removeItem(STORAGE_KEY);
+  rootStore = loadStore();
+  activeLessonId = null;
+  renderAll();
+});
+
+/** ============================
+ *  Subject-scoped actions
+ * ============================ */
+document.getElementById("btnSaveGroup").addEventListener("click", () => {
+  const subj = getActiveSubject();
+  subj.groupName = elInpGroup.value.trim();
+  saveStore(rootStore);
+  renderAll();
+});
+
+document.getElementById("btnAddStudent").addEventListener("click", () => {
+  const subj = getActiveSubject();
+  const name = elInpStudent.value.trim();
+  if (!name) return;
+
+  const newStudent = { id: uid(), name };
+  subj.students.push(newStudent);
+  elInpStudent.value = "";
+
+  for (const l of subj.lessons) {
+    l.attendance ??= {};
+    l.attendance[newStudent.id] = { present: false, note: "" };
+  }
+
+  saveStore(rootStore);
+  renderAll();
+});
+
+document.getElementById("btnAddLesson").addEventListener("click", () => {
+  const subj = getActiveSubject();
+  const date = elInpLessonDate.value;
+  const topic = elInpLessonTopic.value.trim();
+  const type = elSelLessonType.value;
+  if (!date || !topic) return;
+
+  const lesson = { id: uid(), date, topic, type, attendance: {} };
+  for (const s of subj.students) {
+    lesson.attendance[s.id] = { present: false, note: "" };
+  }
+
+  subj.lessons.unshift(lesson);
+  activeLessonId = lesson.id;
+  saveStore(rootStore);
+  renderAll();
+});
+
+document.getElementById("btnOpenLesson").addEventListener("click", () => {
+  activeLessonId = elSelLesson.value || null;
+  renderAttendance();
+});
+
+document.getElementById("btnExportXlsx").addEventListener("click", exportXlsx);
+document.getElementById("btnExportPdf").addEventListener("click", exportPdfForActiveLesson);
+
+document.getElementById("btnBackup").addEventListener("click", backupJson);
+document.getElementById("btnRestore").addEventListener("click", () => elFileRestore.click());
+elFileRestore.addEventListener("change", restoreJson);
+
+/** ============================
+ *  Render
+ * ============================ */
+function renderAll() {
+  renderSubjects();
+
+  const subj = getActiveSubject();
+  elSubjectName.textContent = subj?.name || "—";
+  elGroupName.textContent = subj?.groupName || "—";
+  elInpGroup.value = subj?.groupName || "";
+
+  elStudentsCount.textContent = String(subj.students.length);
+  elLessonsCount.textContent = String(subj.lessons.length);
+  elKpiLessons.textContent = String(subj.lessons.length);
+  elKpiAvg.textContent = String(avgAttendanceScore(subj));
+
+  renderStudents();
+  renderLessonsSelect();
+
+  if (!activeLessonId && subj.lessons.length) activeLessonId = subj.lessons[0].id;
+  if (activeLessonId && !subj.lessons.some(l => l.id === activeLessonId)) activeLessonId = null;
+
+  renderAttendance();
+}
+
+function renderSubjects() {
+  elSelSubject.innerHTML = "";
+  for (const s of rootStore.subjects) {
+    const opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = s.name;
+    elSelSubject.appendChild(opt);
+  }
+  elSelSubject.value = rootStore.activeSubjectId;
+}
+
+function renderStudents() {
+  const subj = getActiveSubject();
+  elStudentsTbody.innerHTML = "";
+
+  if (!subj.students.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.className = "muted";
+    td.textContent = "Добавь студентов, чтобы начать вести журнал по этому предмету.";
+    tr.appendChild(td);
+    elStudentsTbody.appendChild(tr);
+    return;
+  }
+
+  subj.students.forEach((s, idx) => {
+    const tr = document.createElement("tr");
+    const stats = studentAttendanceStats(subj, s.id);
+
+    const tdIdx = document.createElement("td");
+    tdIdx.textContent = String(idx + 1);
+
+    const tdName = document.createElement("td");
+    tdName.textContent = s.name;
+    tdName.style.cursor = "pointer";
+    tdName.title = "Кликни, чтобы переименовать";
+    tdName.addEventListener("click", () => {
+      const next = prompt("Новое ФИО:", s.name);
+      if (!next) return;
+      s.name = next.trim() || s.name;
+      saveStore(rootStore);
+      renderAll();
+    });
+
+    const tdScore = document.createElement("td");
+    tdScore.innerHTML = `<span class="mono">${stats.score}</span>/100`;
+
+    const tdAbs = document.createElement("td");
+    tdAbs.innerHTML = `<span class="mono">${stats.absences}</span>`;
+
+    const tdAct = document.createElement("td");
+    const btnDel = document.createElement("button");
+    btnDel.className = "btn small danger";
+    btnDel.textContent = "Удалить";
+    btnDel.addEventListener("click", () => {
+      const ok = confirm(`Удалить студента "${s.name}" из предмета "${subj.name}"?`);
+      if (!ok) return;
+
+      subj.students = subj.students.filter(x => x.id !== s.id);
+      for (const l of subj.lessons) {
+        if (l.attendance) delete l.attendance[s.id];
+      }
+      saveStore(rootStore);
+      renderAll();
+    });
+
+    tdAct.appendChild(btnDel);
+    tr.append(tdIdx, tdName, tdScore, tdAbs, tdAct);
+    elStudentsTbody.appendChild(tr);
+  });
+}
+
+function renderLessonsSelect() {
+  const subj = getActiveSubject();
+  elSelLesson.innerHTML = "";
+
+  if (!subj.lessons.length) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "Пока нет занятий";
+    elSelLesson.appendChild(opt);
+    return;
+  }
+
+  for (const l of subj.lessons) {
+    const opt = document.createElement("option");
+    opt.value = l.id;
+    opt.textContent = `${l.date} — ${l.topic} (${l.type})`;
+    elSelLesson.appendChild(opt);
+  }
+
+  elSelLesson.value = activeLessonId || subj.lessons[0].id;
+}
+
+function getActiveLesson() {
+  const subj = getActiveSubject();
+  const id = activeLessonId || elSelLesson.value;
+  return subj.lessons.find(l => l.id === id) || null;
+}
+
+function renderAttendance() {
+  const subj = getActiveSubject();
+  const lesson = getActiveLesson();
+  elAttendanceTbody.innerHTML = "";
+
+  if (!lesson) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.className = "muted";
+    td.textContent = "Создай занятие и открой его, чтобы отмечать посещаемость.";
+    tr.appendChild(td);
+    elAttendanceTbody.appendChild(tr);
+    return;
+  }
+
+  lesson.attendance ??= {};
+  for (const s of subj.students) {
+    if (!lesson.attendance[s.id]) lesson.attendance[s.id] = { present: false, note: "" };
+  }
+
+  subj.students.forEach((s, idx) => {
+    const a = lesson.attendance[s.id] || { present: false, note: "" };
+    const tr = document.createElement("tr");
+
+    const tdIdx = document.createElement("td");
+    tdIdx.textContent = String(idx + 1);
+
+    const tdName = document.createElement("td");
+    tdName.textContent = s.name;
+
+    const tdPresent = document.createElement("td");
+    const wrap = document.createElement("div");
+    wrap.className = "checkbox";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!a.present;
+    cb.addEventListener("change", () => {
+      lesson.attendance[s.id] = { ...lesson.attendance[s.id], present: cb.checked };
+      saveStore(rootStore);
+      // обновим баллы/сводку
+      renderStudents();
+      elKpiAvg.textContent = String(avgAttendanceScore(subj));
+    });
+    wrap.appendChild(cb);
+    tdPresent.appendChild(wrap);
+
+    const tdNote = document.createElement("td");
+    const note = document.createElement("input");
+    note.placeholder = "например: справка / опоздал";
+    note.value = a.note || "";
+    note.addEventListener("input", () => {
+      lesson.attendance[s.id] = { ...lesson.attendance[s.id], note: note.value };
+      saveStore(rootStore);
+    });
+    tdNote.appendChild(note);
+
+    tr.append(tdIdx, tdName, tdPresent, tdNote);
+    elAttendanceTbody.appendChild(tr);
+  });
+
+  activeLessonId = lesson.id;
+  elSelLesson.value = lesson.id;
+}
+
+/** ============================
+ *  Backup / Restore JSON (all subjects)
+ * ============================ */
+function backupJson() {
+  const payload = {
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    data: rootStore
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const subj = getActiveSubject();
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `backup_${safeName(subj.name, "subject")}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function restoreJson(e) {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ""));
+      let next = parsed?.data ?? parsed;
+
+      // normalize to v3 shape
+      if (next && !Array.isArray(next.subjects)) {
+        // accept old v2 single subject store
+        if (typeof next.groupName === "string" && Array.isArray(next.students) && Array.isArray(next.lessons)) {
+          const subj = newSubject("Предмет 1");
+          subj.groupName = next.groupName || "";
+          subj.students = next.students || [];
+          subj.lessons = next.lessons || [];
+          next = { version: 3, activeSubjectId: subj.id, subjects: [subj] };
+        } else {
+          throw new Error("unsupported");
+        }
+      }
+
+      next.version ??= 3;
+      next.subjects = (next.subjects || []).map(normalizeSubject);
+      if (!next.subjects.length) throw new Error("empty");
+      if (!next.activeSubjectId || !next.subjects.some(s => s.id === next.activeSubjectId)) {
+        next.activeSubjectId = next.subjects[0].id;
+      }
+
+      const ok = confirm("Загрузить резервную копию? Текущие данные будут заменены.");
+      if (!ok) return;
+
+      rootStore = next;
+      activeLessonId = null;
+      saveStore(rootStore);
+      renderAll();
+      alert("Готово! Данные восстановлены.");
+    } catch {
+      alert("Не получилось прочитать файл. Проверь, что это корректный JSON-бэкап.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/** ============================
+ *  Export Excel (.xlsx) — for active subject only
+ * ============================ */
+function exportXlsx() {
+  const subj = getActiveSubject();
+  if (!subj.students.length || !subj.lessons.length) {
+    alert("Нужно минимум 1 студент и 1 занятие (в выбранном предмете).");
+    return;
+  }
+
+  const N = subj.lessons.length;
+
+  // Sheet 1: Summary
+  const summaryData = [
+    ["Предмет", subj.name],
+    ["Группа", subj.groupName || ""],
+    ["Всего занятий (на сейчас)", N],
+    [],
+    ["#", "Студент", "Посещено", "Пропуски", "Балл/100"],
+    ...subj.students.map((s, i) => {
+      const st = studentAttendanceStats(subj, s.id);
+      return [i + 1, s.name, st.A, st.absences, st.score];
+    })
+  ];
+
+  // Sheet 2: Attendance matrix
+  const lessonCols = subj.lessons.slice().reverse().map(l => `${l.date}\n${l.topic}`);
+  const header = ["Студент", ...lessonCols];
+
+  const rows = subj.students.map(s => {
+    const row = [s.name];
+    for (const l of subj.lessons.slice().reverse()) {
+      const a = l.attendance?.[s.id] || { present:false, note:"" };
+      const mark = a.present ? "✓" : "";
+      const note = (a.note || "").trim();
+      row.push(note ? `${mark} (${note})` : mark);
+    }
+    return row;
+  });
+
+  const attendanceData = [
+    ["Предмет", subj.name],
+    ["Группа", subj.groupName || ""],
+    [],
+    header,
+    ...rows
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryData), "Сводка");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(attendanceData), "Посещаемость");
+
+  const fileBase = `${safeName(subj.name,"subject")}_${safeName(subj.groupName,"group")}`;
+  XLSX.writeFile(wb, `journal_${fileBase}.xlsx`);
+}
+
+/** ============================
+ *  Export PDF — active lesson (active subject)
+ * ============================ */
+function exportPdfForActiveLesson() {
+  const subj = getActiveSubject();
+  const lesson = getActiveLesson();
+  if (!lesson) { alert("Сначала выбери занятие."); return; }
+  if (!subj.students.length) { alert("В группе пока нет студентов."); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+
+  const title = "Журнал посещаемости";
+  const subtitle = `Предмет: ${subj.name}  |  Группа: ${subj.groupName || "—"}  |  ${lesson.date}  |  ${lesson.topic} (${lesson.type})`;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text(title, 40, 50);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.text(subtitle, 40, 72);
+
+  const body = subj.students.map((s, i) => {
+    const a = lesson.attendance?.[s.id] || { present:false, note:"" };
+    return [i + 1, s.name, a.present ? "Был" : "Нет", (a.note || "").trim()];
+  });
+
+  doc.autoTable({
+    startY: 92,
+    head: [["#", "Студент", "Статус", "Комментарий"]],
+    body,
+    styles: { fontSize: 10, cellPadding: 6 },
+    margin: { left: 40, right: 40 }
+  });
+
+  const fileBase = `${safeName(subj.name,"subject")}_${safeName(subj.groupName,"group")}_${lesson.date}`;
+  doc.save(`attendance_${fileBase}.pdf`);
+}
+
+/** ============================
+ *  Init + SW
+ * ============================ */
+(function init() {
+  // date default = today
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  elInpLessonDate.value = `${yyyy}-${mm}-${dd}`;
+
+  renderAll();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
